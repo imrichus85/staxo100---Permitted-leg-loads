@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Staxo 100 – Návrh a únosnosť veží</title>
+
+    <!-- Mobilné PWA / Add to Home Screen meta tagy -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Staxo 100">
+
+    <!-- Inline SVG favicon a apple-touch-icon (ikona podpernej veže) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='14' y='12' width='6' height='40' rx='2' fill='%23f5b800'/%3E%3Crect x='44' y='12' width='6' height='40' rx='2' fill='%23f5b800'/%3E%3Cpath d='M17 18H47M17 32H47M17 46H47M17 18L47 32M47 18L17 32M17 32L47 46M47 32L17 46' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230f172a'/%3E%3Crect x='42' y='34' width='16' height='112' rx='4' fill='%23f5b800'/%3E%3Crect x='122' y='34' width='16' height='112' rx='4' fill='%23f5b800'/%3E%3Cpath d='M50 48H130M50 90H130M50 132H130M50 48L130 90M130 48L50 90M50 90L130 132M130 90L50 132' stroke='%23ffffff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+
+    <style>
+        /* =========================================================
+           Staxo 100 – Priemyselný mobile-first dizajn (100 % offline)
+           ========================================================= */
+        :root {
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50:  #f8fafc;
+
+            --accent: #f5b800;
+            --accent-dark: #d9a000;
+            --accent-soft: #fef9e7;
+
+            --pass-text: #15803d;
+            --pass-bg: #dcfce7;
+            --pass-border: #86efac;
+
+            --warn-text: #b45309;
+            --warn-bg: #fef3c7;
+            --warn-border: #fcd34d;
+
+            --fail-text: #b91c1c;
+            --fail-bg: #fee2e2;
+            --fail-border: #fca5a5;
+
+            --na-text: #475569;
+            --na-bg: #f1f5f9;
+            --na-border: #cbd5e1;
+
+            --card-bg: #ffffff;
+            --radius: 14px;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--slate-100);
+            color: var(--slate-900);
+            line-height: 1.45;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+
+        /* Horná hlavička */
+        .app-header {
+            background-color: var(--slate-900);
+            color: #ffffff;
+            border-bottom: 4px solid var(--accent);
+            padding-top: env(safe-area-inset-top);
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 60;
+        }
+
+        .header-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-badge {
+            background-color: var(--accent);
+            color: var(--slate-900);
+            font-weight: 900;
+            font-size: 0.92rem;
+            letter-spacing: 0.04em;
+            padding: 8px 11px;
+            border-radius: 10px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            min-width: 0;
+        }
+
+        .brand-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .brand-text h1 {
+            font-size: 1.12rem;
+            font-weight: 800;
+            line-height: 1.2;
+            color: #ffffff;
+        }
+
+        .version-pill {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            background: var(--accent);
+            padding: 2px 8px;
+            border-radius: 999px;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+        }
+
+        .brand-text p {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-print {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            min-height: 44px;
+            padding: 0 14px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            transition: background 0.15s ease;
+        }
+
+        .btn-print:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        @media (max-width: 520px) {
+            .btn-print span {
+                display: none;
+            }
+            .btn-print {
+                padding: 0 12px;
+            }
+            .brand-text h1 {
+                font-size: 1.02rem;
+            }
+        }
+
+        /* Hlavná mriežka */
+        .app-main {
+            max-width: 1320px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .top-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (min-width: 980px) {
+            .app-main {
+                padding: 22px;
+            }
+            .top-grid {
+                grid-template-columns: 380px 1fr;
+                gap: 22px;
+            }
+        }
+
+        /* Karty */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 18px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        .card-title {
+            font-size: 1.06rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-subtitle {
+            font-size: 0.82rem;
+            color: var(--slate-600);
+            margin-top: 3px;
+        }
+
+        /* Ovládací panel */
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--slate-800);
+            margin-bottom: 8px;
+        }
+
+        .seg-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .seg-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .seg-btn {
+            min-height: 48px;
+            border: 2px solid var(--slate-200);
+            background: var(--slate-50);
+            color: var(--slate-800);
+            border-radius: 11px;
+            padding: 10px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .seg-btn.align-left {
+            text-align: left;
+            align-items: flex-start;
+        }
+
+        .seg-btn:hover {
+            border-color: var(--slate-400, #94a3b8);
+            background: #eef2f6;
+        }
+
+        .seg-btn.active {
+            border-color: var(--slate-900);
+            background: var(--slate-900);
+            color: #ffffff;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
+        }
+
+        .seg-title {
+            font-size: 0.88rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .seg-sub {
+            font-size: 0.74rem;
+            color: var(--slate-500);
+            margin-top: 2px;
+        }
+
+        .seg-btn.active .seg-sub {
+            color: var(--accent);
+        }
+
+        .seg-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        /* Select & pill buttons */
+        select {
+            width: 100%;
+            min-height: 48px;
+            border: 2px solid var(--slate-200);
+            border-radius: 11px;
+            padding: 10px 12px;
+            font-size: 16px; /* zabraňuje iOS auto-zoomu */
+            font-weight: 700;
+            color: var(--slate-900);
+            background-color: var(--slate-50);
+            outline: none;
+        }
+
+        select:focus {
+            border-color: var(--slate-900);
+            background-color: #ffffff;
+        }
+
+        .pill-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+        }
+
+        .pill-btn {
+            min-height: 46px;
+            border: 2px solid var(--slate-200);
+            background: var(--slate-50);
+            color: var(--slate-800);
+            font-size: 0.84rem;
+            font-weight: 800;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .pill-btn.active {
+            background: var(--slate-900);
+            border-color: var(--slate-900);
+            color: #ffffff;
+        }
+
+        .pill-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        .divider {
+            border: 0;
+            border-top: 1px solid var(--slate-200);
+            margin: 16px 0;
+        }
+
+        /* Číselné vstupy s clear tlačidlom */
+        .input-with-clear {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-with-clear input[type="text"] {
+            width: 100%;
+            min-height: 48px;
+            border: 2px solid var(--slate-200);
+            border-radius: 11px;
+            padding: 10px 44px 10px 12px;
+            font-size: 16px; /* prevencia iOS Safari zoomu */
+            font-weight: 700;
+            color: var(--slate-900);
+            background: var(--slate-50);
+            outline: none;
+        }
+
+        .input-with-clear input[type="text"]:focus {
+            border-color: var(--slate-900);
+            background: #ffffff;
+        }
+
+        .btn-clear-input {
+            position: absolute;
+            right: 6px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--slate-500);
+            font-size: 1.25rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-clear-input.visible {
+            display: flex;
+        }
+
+        .btn-clear-input:hover {
+            background: var(--slate-200);
+            color: var(--slate-900);
+        }
+
+        .btn-secondary {
+            min-height: 46px;
+            width: 100%;
+            border: 2px solid var(--slate-200);
+            background: #ffffff;
+            color: var(--slate-700);
+            border-radius: 11px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--slate-900);
+            color: var(--slate-900);
+            background: var(--slate-50);
+        }
+
+        /* Karta odporúčanej skladby */
+        .rec-card {
+            border-top: 5px solid var(--slate-900);
+            scroll-margin-top: 86px;
+        }
+
+        .rec-card.status-pass { border-top-color: var(--pass-text); }
+        .rec-card.status-fail { border-top-color: var(--fail-text); }
+        .rec-card.status-na   { border-top-color: var(--slate-500); }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.74rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .status-badge.pass { background: var(--pass-bg); color: var(--pass-text); border: 1px solid var(--pass-border); }
+        .status-badge.fail { background: var(--fail-bg); color: var(--fail-text); border: 1px solid var(--fail-border); }
+        .status-badge.warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+        .status-badge.info { background: var(--accent-soft); color: #854d0e; border: 1px solid #f5d061; }
+        .status-badge.na   { background: var(--na-bg); color: var(--na-text); border: 1px solid var(--na-border); }
+
+        /* Manuálne uzamknutý riadok banner */
+        .manual-lock-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: var(--accent-soft);
+            border: 1px solid #f5d061;
+            color: #713f12;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .manual-lock-bar.visible {
+            display: flex;
+        }
+
+        .btn-unlock {
+            min-height: 36px;
+            padding: 0 12px;
+            border: 1px solid #b45309;
+            background: #ffffff;
+            color: #92400e;
+            font-size: 0.78rem;
+            font-weight: 800;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Akčný hint ak nevyhovuje */
+        .hint-box {
+            display: none;
+            background: var(--fail-bg);
+            border: 1px solid var(--fail-border);
+            color: var(--fail-text);
+            border-radius: 11px;
+            padding: 11px 14px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .hint-box.visible {
+            display: block;
+        }
+
+        /* Kľúčové metriky (2x2 mobil, 4 stĺpce desktop) */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        @media (min-width: 720px) {
+            .metrics-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 12px;
+            }
+        }
+
+        .metric-box {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 11px;
+            padding: 12px;
+        }
+
+        .metric-box.accent-box {
+            background: #f8fafc;
+            border: 2px solid var(--slate-900);
+        }
+
+        .metric-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--slate-600);
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .metric-value {
+            font-size: 1.42rem;
+            font-weight: 900;
+            color: var(--slate-900);
+            margin-top: 4px;
+            line-height: 1.15;
+        }
+
+        .metric-sub {
+            font-size: 0.74rem;
+            color: var(--slate-600);
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+
+        /* Využitie únosnosti & rezerva výšky */
+        .util-box {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 11px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+        }
+
+        .util-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--slate-800);
+            margin-bottom: 8px;
+        }
+
+        .util-track {
+            width: 100%;
+            height: 12px;
+            background: var(--slate-200);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .util-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.25s ease, background-color 0.25s ease;
+        }
+
+        .util-footer {
+            margin-top: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--slate-600);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        /* SVG Schémy */
+        .schematics-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 720px) {
+            .schematics-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .schematic-card {
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            background: #ffffff;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .schematic-title {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: var(--slate-900);
+        }
+
+        .schematic-desc {
+            font-size: 0.75rem;
+            color: var(--slate-600);
+            margin: 2px 0 10px 0;
+        }
+
+        .svg-holder {
+            width: 100%;
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .svg-holder svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Sekcia databázy: prepínač Karty / Tabuľka */
+        .db-header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .view-toggle {
+            display: inline-flex;
+            background: var(--slate-100);
+            border: 1px solid var(--slate-300);
+            border-radius: 10px;
+            padding: 3px;
+        }
+
+        .view-btn {
+            min-height: 40px;
+            padding: 0 14px;
+            border: none;
+            background: transparent;
+            color: var(--slate-700);
+            font-size: 0.82rem;
+            font-weight: 800;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .view-btn.active {
+            background: var(--slate-900);
+            color: #ffffff;
+        }
+
+        .swipe-hint {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--slate-500);
+            margin-bottom: 8px;
+            display: none;
+        }
+
+        @media (max-width: 820px) {
+            .swipe-hint.visible {
+                display: block;
+            }
+        }
+
+        /* Tabuľka */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid var(--slate-200);
+            border-radius: 11px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+            min-width: 720px;
+        }
+
+        thead th {
+            background: var(--slate-900);
+            color: #ffffff;
+            font-weight: 700;
+            text-align: center;
+            padding: 10px 8px;
+            border-right: 1px solid rgba(255, 255, 255, 0.14);
+            line-height: 1.25;
+        }
+
+        thead th:last-child { border-right: none; }
+
+        tbody td {
+            padding: 11px 8px;
+            text-align: center;
+            border-bottom: 1px solid var(--slate-200);
+            border-right: 1px solid var(--slate-100);
+            vertical-align: middle;
+        }
+
+        tbody td:last-child { border-right: none; }
+
+        tbody tr {
+            cursor: pointer;
+            transition: background-color 0.12s ease;
+        }
+
+        tbody tr:hover { background-color: var(--slate-50); }
+        tbody tr.row-pass { background-color: #f0fdf4; }
+        tbody tr.row-na   { color: var(--slate-500); background-color: #f8fafc; }
+        tbody tr.row-selected {
+            background-color: var(--accent-soft) !important;
+            outline: 2px solid var(--slate-900);
+            outline-offset: -2px;
+        }
+
+        .cell-left {
+            text-align: left;
+            padding-left: 12px;
+            font-weight: 700;
+        }
+
+        .jack-pair {
+            display: inline-flex;
+            gap: 5px;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .jack-chip {
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            background: var(--slate-100);
+            color: var(--slate-700);
+            border: 1px solid var(--slate-300);
+        }
+
+        .jack-chip.active {
+            background: var(--slate-900);
+            color: var(--accent);
+            border-color: var(--slate-900);
+        }
+
+        /* Kartové zobrazenie databázy pre mobily */
+        .cards-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 640px) {
+            .cards-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .db-item-card {
+            border: 2px solid var(--slate-200);
+            border-radius: 12px;
+            padding: 13px;
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .db-item-card.item-pass {
+            border-color: var(--pass-border);
+            background: #f6fef9;
+        }
+
+        .db-item-card.item-na {
+            background: var(--slate-50);
+            opacity: 0.85;
+        }
+
+        .db-item-card.item-selected {
+            border-color: var(--slate-900);
+            background: var(--accent-soft);
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+        }
+
+        .db-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .db-item-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--slate-900);
+        }
+
+        .db-item-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+
+        .db-kv {
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid var(--slate-200);
+            border-radius: 8px;
+            padding: 7px 9px;
+        }
+
+        .db-kv span {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--slate-500);
+        }
+
+        .db-kv strong {
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: var(--slate-900);
+        }
+
+        /* Technické upozornenie */
+        .disclaimer-box {
+            background: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            color: #78350f;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        .disclaimer-box strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 0.86rem;
+        }
+
+        /* Pätička */
+        .app-footer {
+            background: var(--slate-900);
+            color: #cbd5e1;
+            font-size: 0.8rem;
+            padding: 16px;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .app-footer .footer-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        /* Sticky spodná lišta pre mobil (< 900px) */
+        .mobile-sticky-bar {
+            display: none;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--slate-900);
+            color: #ffffff;
+            border-top: 3px solid var(--accent);
+            padding: 10px 14px calc(10px + env(safe-area-inset-bottom)) 14px;
+            box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.22);
+            z-index: 70;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .sticky-info {
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sticky-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: var(--accent);
+        }
+
+        .sticky-dot.pass { background: #22c55e; }
+        .sticky-dot.fail { background: #ef4444; }
+        .sticky-dot.na   { background: #94a3b8; }
+
+        .sticky-text {
+            font-size: 0.8rem;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-sticky-jump {
+            min-height: 40px;
+            padding: 0 12px;
+            border: none;
+            border-radius: 9px;
+            background: var(--accent);
+            color: var(--slate-900);
+            font-size: 0.78rem;
+            font-weight: 900;
+            white-space: nowrap;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 899px) {
+            .mobile-sticky-bar {
+                display: flex;
+            }
+            /* Extra spodný priestor aby lišta neprekrývala pätičku */
+            body {
+                padding-bottom: calc(74px + env(safe-area-inset-bottom));
+            }
+        }
+
+        /* Tlač */
+        @media print {
+            .app-header {
+                position: static;
+                background: #ffffff !important;
+                color: #000000 !important;
+                border-bottom: 2px solid #000000;
+                box-shadow: none;
+            }
+            .brand-text h1, .brand-text p { color: #000000 !important; }
+            .btn-print, .mobile-sticky-bar, .controls-col, .view-toggle, .swipe-hint {
+                display: none !important;
+            }
+            body { padding-bottom: 0 !important; background: #ffffff; }
+            .top-grid { grid-template-columns: 1fr; }
+            .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+            .app-footer { background: #ffffff; color: #333333; border-top: 1px solid #cbd5e1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Horná lišta -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-group">
+                <div class="brand-badge">STAXO 100</div>
+                <div class="brand-text">
+                    <div class="brand-title-row">
+                        <h1>Návrh a únosnosť veží</h1>
+                        <span id="headerVersionPill" class="version-pill">v1.2</span>
+                    </div>
+                    <p>Offline kalkulačka pre stavbu a mobilné zariadenia</p>
+                </div>
+            </div>
+            <button type="button" id="printBtn" class="btn-print" aria-label="Vytlačiť návrh">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                    <rect x="6" y="14" width="12" height="8"></rect>
+                </svg>
+                <span>Vytlačiť</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hlavný obsah -->
+    <main class="app-main">
+        <div class="top-grid">
+
+            <!-- 1. Vstupné parametre -->
+            <aside class="controls-col">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Vstupné parametre</h2>
+                            <p class="card-subtitle">Zvoľte systém, zavetrenie vretien a limity</p>
+                        </div>
+                    </div>
+
+                    <!-- Typ systému -->
+                    <div class="control-group">
+                        <label class="control-label">1. Typ systému</label>
+                        <div class="seg-stack">
+                            <button type="button" class="seg-btn align-left active" data-system="free">
+                                <span class="seg-title">Voľne stojace</span>
+                                <span class="seg-sub">Bez zavetrenia, bez horného zachytenia</span>
+                            </button>
+                            <button type="button" class="seg-btn align-left" data-system="top">
+                                <span class="seg-title">Horne zachytené</span>
+                                <span class="seg-sub">Napr. uzavretý priestor alebo so zavetrením</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stav zavetrenia vretien -->
+                    <div class="control-group">
+                        <label class="control-label">2. Stav zavetrenia vretien</label>
+                        <div class="seg-grid-2">
+                            <button type="button" class="seg-btn active" data-bracing="unbraced">
+                                <span class="seg-title">Nezavetrené</span>
+                                <span class="seg-sub">Unbraced</span>
+                            </button>
+                            <button type="button" class="seg-btn" data-bracing="braced">
+                                <span class="seg-title">Zavetrené</span>
+                                <span class="seg-sub">Braced</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Veľkosť rámu -->
+                    <div class="control-group">
+                        <label for="frameSizeSelect" class="control-label">3. Veľkosť rámu [m]</label>
+                        <select id="frameSizeSelect"></select>
+                    </div>
+
+                    <!-- Rozstup rámov -->
+                    <div class="control-group">
+                        <label class="control-label">4. Rozstup rámov [m]</label>
+                        <div id="interFramePills" class="pill-grid"></div>
+                    </div>
+
+                    <!-- Zabezpečenie hlavíc -->
+                    <div class="control-group">
+                        <label class="control-label">5. Hlavice (Head units)</label>
+                        <div class="seg-grid-2">
+                            <button type="button" class="seg-btn active" data-head="restrained">
+                                <span class="seg-title">Zabezpečené hlavice</span>
+                                <span class="seg-sub">Restrained</span>
+                            </button>
+                            <button type="button" class="seg-btn" data-head="notRestrained">
+                                <span class="seg-title">Nezabezpečené hlavice</span>
+                                <span class="seg-sub">Not restrained</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <hr class="divider">
+
+                    <!-- Voliteľné cieľové vstupy -->
+                    <div class="control-group">
+                        <label for="targetHeightInput" class="control-label">Cieľová výška veže [m]</label>
+                        <div class="input-with-clear">
+                            <input type="text" id="targetHeightInput" inputmode="decimal" placeholder="napr. 8,5">
+                            <button type="button" id="clearHeightBtn" class="btn-clear-input" aria-label="Vymazať výšku">×</button>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="targetLoadInput" class="control-label">Požadované zaťaženie nohy V [kN]</label>
+                        <div class="input-with-clear">
+                            <input type="text" id="targetLoadInput" inputmode="decimal" placeholder="napr. 60">
+                            <button type="button" id="clearLoadBtn" class="btn-clear-input" aria-label="Vymazať zaťaženie">×</button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="resetInputsBtn" class="btn-secondary">Vymazať vstupy</button>
+                </div>
+            </aside>
+
+            <!-- 2. Odporúčaná skladba veže + SVG schémy -->
+            <section id="recCard" class="card rec-card">
+                <div class="card-header">
+                    <div>
+                        <h2 id="recTitle" class="card-title">Odporúčaná skladba veže</h2>
+                        <p id="recSubtitle" class="card-subtitle">—</p>
+                    </div>
+                    <span id="recStatusBadge" class="status-badge info">NÁVRH BEZ LIMITOV</span>
+                </div>
+
+                <!-- Upozornenie pri manuálne vybranom riadku -->
+                <div id="manualLockBar" class="manual-lock-bar">
+                    <span>Manuálne vybraný riadok z tabuľky</span>
+                    <button type="button" id="unlockRowBtn" class="btn-unlock">Obnoviť odporúčanie</button>
+                </div>
+
+                <!-- Akčný hint ak žiadny riadok nevyhovuje -->
+                <div id="hintBox" class="hint-box"></div>
+
+                <!-- Kľúčové metriky -->
+                <div class="metrics-grid">
+                    <div class="metric-box accent-box">
+                        <div class="metric-label">Počet rovín rámov</div>
+                        <div id="metricPlanes" class="metric-value">≥ 2</div>
+                        <div class="metric-sub">spojených diagonálami</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Max. výška veže</div>
+                        <div id="metricHeight" class="metric-value">7,8 m</div>
+                        <div class="metric-sub">bez medzikotvenia</div>
+                    </div>
+                    <div class="metric-box accent-box">
+                        <div id="metricLoadLabel" class="metric-label">Dovolené V</div>
+                        <div id="metricLoad" class="metric-value">63 kN</div>
+                        <div id="metricLoadSub" class="metric-sub">H = 1 kN</div>
+                    </div>
+                    <div class="metric-box">
+                        <div id="metricJackLabel" class="metric-label">Max. vysunutie vretien</div>
+                        <div id="metricJack" class="metric-value">30 cm</div>
+                        <div id="metricJackSub" class="metric-sub">Nezavetrené: 30 | Zavetrené: 70</div>
+                    </div>
+                </div>
+
+                <!-- Využitie únosnosti a rezerva výšky -->
+                <div class="util-box">
+                    <div class="util-top">
+                        <span id="utilTitle">Využitie únosnosti</span>
+                        <span id="utilText">Zadajte zaťaženie V pre výpočet</span>
+                    </div>
+                    <div class="util-track">
+                        <div id="utilFill" class="util-fill" style="width:0%; background:#94a3b8;"></div>
+                    </div>
+                    <div class="util-footer">
+                        <span id="heightReserveText">Rezerva výšky: zadajte cieľovú výšku</span>
+                        <span id="loadReserveText"></span>
+                    </div>
+                </div>
+
+                <!-- Živé SVG schémy -->
+                <div class="schematics-grid">
+                    <div class="schematic-card">
+                        <div class="schematic-title">Pôdorys veže (viacrovinová veža)</div>
+                        <div id="planDesc" class="schematic-desc">Rozmiestnenie rovín a diagonálnych krížov</div>
+                        <div id="planSvgHolder" class="svg-holder"></div>
+                    </div>
+                    <div class="schematic-card">
+                        <div class="schematic-title">Bočný pohľad</div>
+                        <div id="sideDesc" class="schematic-desc">Horné a dolné vysunutie vretien, kotvenie</div>
+                        <div id="sideSvgHolder" class="svg-holder"></div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- 3. Kompletná databáza (Karty / Tabuľka) -->
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 id="dbTitle" class="card-title">Dovolené zaťaženia nôh – Voľne stojace</h2>
+                    <p id="dbSubtitle" class="card-subtitle">Ťuknite na kartu alebo riadok pre zobrazenie schémy</p>
+                </div>
+                <div class="db-header-controls">
+                    <div class="view-toggle" role="group" aria-label="Prepínač zobrazenia">
+                        <button type="button" id="viewCardsBtn" class="view-btn">Karty</button>
+                        <button type="button" id="viewTableBtn" class="view-btn">Tabuľka</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="cardsView" class="cards-list"></div>
+
+            <div id="tableViewWrapper" style="display:none;">
+                <div id="swipeHint" class="swipe-hint">Potiahnite tabuľku do strán →</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Technické upozornenie -->
+        <div class="disclaimer-box">
+            <strong>Technické upozornenie</strong>
+            Pri montáži veží môžu byť potrebné dočasné medzikotviace roviny (intermediate anchoring planes). Výpočet slúži na rýchlu orientáciu na základe tabuľky dovolených zaťažení nôh Staxo 100; pre finálnu statiku vždy overte aktuálny technický návod Doka.
+        </div>
+    </main>
+
+    <!-- Pätička -->
+    <footer class="app-footer">
+        <div class="footer-inner" id="footerVersionLine">
+            Verzia v1.2 • Aktualizované: 19. 12. 2026 • Zdroj: Doka Staxo 100 – Permitted leg loads
+        </div>
+    </footer>
+
+    <!-- Spodná sticky lišta pre mobil (< 900px) -->
+    <div id="mobileStickyBar" class="mobile-sticky-bar">
+        <div class="sticky-info">
+            <span id="stickyDot" class="sticky-dot"></span>
+            <span id="stickyText" class="sticky-text">Odporúčané: ≥2 roviny | max 7,8 m | 63 kN</span>
+        </div>
+        <button type="button" id="stickyJumpBtn" class="btn-sticky-jump">Zobraziť návrh ↑</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // JEDINÝ ZDROJ PRAVDY PRE VERZIU APLIKÁCIE
+        // ============================================================
+        const APP_VERSION = 'v1.2';
+        const APP_UPDATED = '19. 12. 2026';
+
+        // ============================================================
+        // OVERENÁ DATABÁZA (Permitted leg loads)
+        // ============================================================
+        const STAXO_DATA = [
+            // 1. Voľne stojace systémy (9 riadkov)
+            { id: 'F1', system: 'free', frameSize: 'up to 1.80', frameDisplay: 'do 1,80 m', frameShort: '≤ 1,80 m', unbracedCm: 30, bracedCm: 70, space: 1.5, planes: 2, maxH: 7.8,  restV: 63, restH: 1, notRestV: 55,   notRestH: 1 },
+            { id: 'F2', system: 'free', frameSize: 'up to 1.80', frameDisplay: 'do 1,80 m', frameShort: '≤ 1,80 m', unbracedCm: 30, bracedCm: 70, space: 1.5, planes: 2, maxH: 11.4, restV: 56, restH: 1, notRestV: null, notRestH: null },
+            { id: 'F3', system: 'free', frameSize: 'up to 1.80', frameDisplay: 'do 1,80 m', frameShort: '≤ 1,80 m', unbracedCm: 30, bracedCm: 70, space: 1.5, planes: 2, maxH: 13.2, restV: 53, restH: 1, notRestV: null, notRestH: null },
+            { id: 'F4', system: 'free', frameSize: 'up to 1.80', frameDisplay: 'do 1,80 m', frameShort: '≤ 1,80 m', unbracedCm: 30, bracedCm: 70, space: 1.0, planes: 3, maxH: 7.8,  restV: 62, restH: 1, notRestV: 54,   notRestH: 1 },
+            { id: 'F5', system: 'free', frameSize: 'up to 1.80', frameDisplay: 'do 1,80 m', frameShort: '≤ 1,80 m', unbracedCm: 30, bracedCm: 70, space: 1.0, planes: 5, maxH: 13.2, restV: 56, restH: 1, notRestV: null, notRestH: null },
+            { id: 'F6', system: 'free', frameSize: 'up to 1.20', frameDisplay: 'do 1,20 m', frameShort: '≤ 1,20 m', unbracedCm: 30, bracedCm: 45, space: 1.0, planes: 3, maxH: 7.8,  restV: 83, restH: 1, notRestV: null, notRestH: null },
+            { id: 'F7', system: 'free', frameSize: 'up to 1.20', frameDisplay: 'do 1,20 m', frameShort: '≤ 1,20 m', unbracedCm: 30, bracedCm: 45, space: 1.0, planes: 5, maxH: 15,   restV: 75, restH: 1, notRestV: null, notRestH: null },
+            { id: 'F8', system: 'free', frameSize: 'up to 1.20', frameDisplay: 'do 1,20 m', frameShort: '≤ 1,20 m', unbracedCm: 30, bracedCm: 45, space: 0.6, planes: 5, maxH: 7.8,  restV: 77, restH: 1, notRestV: null, notRestH: null },
+            { id: 'F9', system: 'free', frameSize: 'up to 1.20', frameDisplay: 'do 1,20 m', frameShort: '≤ 1,20 m', unbracedCm: 30, bracedCm: 45, space: 0.6, planes: 8, maxH: 15,   restV: 65, restH: 1, notRestV: null, notRestH: null },
+
+            // 2. Horne zachytené systémy (13 riadkov, bez stĺpca H)
+            { id: 'T1',  system: 'top', frameSize: 'up to 1.80',        frameDisplay: 'do 1,80 m',                                        frameShort: '≤ 1,80 m',        unbracedCm: 30, bracedCm: 70, space: 1.5, planes: 2, maxH: 3.2, restV: 67,  notRestV: 60 },
+            { id: 'T2',  system: 'top', frameSize: 'up to 1.80',        frameDisplay: 'do 1,80 m',                                        frameShort: '≤ 1,80 m',        unbracedCm: 30, bracedCm: 70, space: 1.5, planes: 2, maxH: 20,  restV: 70,  notRestV: 61 },
+            { id: 'T3',  system: 'top', frameSize: 'up to 1.20',        frameDisplay: 'do 1,20 m',                                        frameShort: '≤ 1,20 m',        unbracedCm: 30, bracedCm: 45, space: 1.5, planes: 2, maxH: 2.1, restV: 89,  notRestV: null },
+            { id: 'T4',  system: 'top', frameSize: 'up to 1.20',        frameDisplay: 'do 1,20 m',                                        frameShort: '≤ 1,20 m',        unbracedCm: 30, bracedCm: 45, space: 1.5, planes: 2, maxH: 20,  restV: 94,  notRestV: null },
+            { id: 'T5',  system: 'top', frameSize: 'up to 1.20',        frameDisplay: 'do 1,20 m',                                        frameShort: '≤ 1,20 m',        unbracedCm: 30, bracedCm: 45, space: 1.0, planes: 3, maxH: 2.1, restV: 87,  notRestV: null },
+            { id: 'T6',  system: 'top', frameSize: 'up to 1.20',        frameDisplay: 'do 1,20 m',                                        frameShort: '≤ 1,20 m',        unbracedCm: 30, bracedCm: 45, space: 1.0, planes: 3, maxH: 21,  restV: 93,  notRestV: null },
+            { id: 'T7',  system: 'top', frameSize: 'up to 1.20',        frameDisplay: 'do 1,20 m',                                        frameShort: '≤ 1,20 m',        unbracedCm: 30, bracedCm: 45, space: 0.6, planes: 5, maxH: 2.1, restV: 87,  notRestV: null },
+            { id: 'T8',  system: 'top', frameSize: 'up to 1.20',        frameDisplay: 'do 1,20 m',                                        frameShort: '≤ 1,20 m',        unbracedCm: 30, bracedCm: 45, space: 0.6, planes: 5, maxH: 21,  restV: 91,  notRestV: null },
+            { id: 'T9',  system: 'top', frameSize: 'up to 1.20 (0.90)', frameDisplay: 'do 1,20 m (s 0,90 m v hornom a spodnom podlaží)', frameShort: '≤ 1,20 (0,90 h/d)', unbracedCm: 25, bracedCm: 45, space: 1.5, planes: 2, maxH: 3.5, restV: 105, notRestV: null },
+            { id: 'T10', system: 'top', frameSize: 'up to 1.20 (0.90)', frameDisplay: 'do 1,20 m (s 0,90 m v hornom a spodnom podlaží)', frameShort: '≤ 1,20 (0,90 h/d)', unbracedCm: 25, bracedCm: 45, space: 1.5, planes: 2, maxH: 20,  restV: 98,  notRestV: null },
+            { id: 'T11', system: 'top', frameSize: 'up to 1.20 (0.90)', frameDisplay: 'do 1,20 m (s 0,90 m v hornom a spodnom podlaží)', frameShort: '≤ 1,20 (0,90 h/d)', unbracedCm: 25, bracedCm: 45, space: 1.0, planes: 2, maxH: 10,  restV: 103, notRestV: null },
+            { id: 'T12', system: 'top', frameSize: 'up to 1.20 (0.90)', frameDisplay: 'do 1,20 m (s 0,90 m v hornom a spodnom podlaží)', frameShort: '≤ 1,20 (0,90 h/d)', unbracedCm: 25, bracedCm: 45, space: 1.0, planes: 3, maxH: 20,  restV: 98,  notRestV: null },
+            { id: 'T13', system: 'top', frameSize: 'up to 1.20 (0.90)', frameDisplay: 'do 1,20 m (s 0,90 m v hornom a spodnom podlaží)', frameShort: '≤ 1,20 (0,90 h/d)', unbracedCm: 25, bracedCm: 45, space: 0.6, planes: 5, maxH: 20,  restV: 96,  notRestV: null }
+        ];
+
+        // ============================================================
+        // STAV APLIKÁCIE
+        // ============================================================
+        const state = {
+            system: 'free',           // 'free' | 'top'
+            bracing: 'unbraced',      // 'unbraced' | 'braced'
+            frameSize: 'all',         // 'all' | 'up to 1.80' | 'up to 1.20' | 'up to 1.20 (0.90)'
+            space: 'all',             // 'all' | '1.5' | '1.0' | '0.6'
+            head: 'restrained',       // 'restrained' | 'notRestrained'
+            targetHeight: null,       // number | null
+            targetLoad: null,         // number | null
+            manualRowId: null,        // manuálne vybraný riadok z tabuľky / kariet
+            viewMode: window.innerWidth < 720 ? 'cards' : 'table'
+        };
+
+        // Pomocné formátovanie čísel (slovenská desatinná čiarka)
+        function fmtNum(val, forceDec = null) {
+            if (val === null || val === undefined || isNaN(val)) return '—';
+            if (forceDec !== null) return val.toFixed(forceDec).replace('.', ',');
+            if (Number.isInteger(val)) return String(val);
+            return String(val).replace('.', ',');
+        }
+
+        function fmtSpace(val) {
+            return `≥ ${val.toFixed(1).replace('.', ',')} m`;
+        }
+
+        function parseSkNumber(raw) {
+            if (!raw) return null;
+            const cleaned = raw.trim().replace(/\s+/g, '').replace(',', '.');
+            if (cleaned === '') return null;
+            const num = parseFloat(cleaned);
+            return (isFinite(num) && num > 0) ? num : null;
+        }
+
+        // DOM referencie
+        const headerVersionPill = document.getElementById('headerVersionPill');
+        const footerVersionLine = document.getElementById('footerVersionLine');
+        const printBtn = document.getElementById('printBtn');
+        const systemBtns = document.querySelectorAll('[data-system]');
+        const bracingBtns = document.querySelectorAll('[data-bracing]');
+        const headBtns = document.querySelectorAll('[data-head]');
+        const frameSizeSelect = document.getElementById('frameSizeSelect');
+        const interFramePills = document.getElementById('interFramePills');
+        const targetHeightInput = document.getElementById('targetHeightInput');
+        const targetLoadInput = document.getElementById('targetLoadInput');
+        const clearHeightBtn = document.getElementById('clearHeightBtn');
+        const clearLoadBtn = document.getElementById('clearLoadBtn');
+        const resetInputsBtn = document.getElementById('resetInputsBtn');
+
+        const recCard = document.getElementById('recCard');
+        const recTitle = document.getElementById('recTitle');
+        const recSubtitle = document.getElementById('recSubtitle');
+        const recStatusBadge = document.getElementById('recStatusBadge');
+        const manualLockBar = document.getElementById('manualLockBar');
+        const unlockRowBtn = document.getElementById('unlockRowBtn');
+        const hintBox = document.getElementById('hintBox');
+        const metricPlanes = document.getElementById('metricPlanes');
+        const metricHeight = document.getElementById('metricHeight');
+        const metricLoadLabel = document.getElementById('metricLoadLabel');
+        const metricLoad = document.getElementById('metricLoad');
+        const metricLoadSub = document.getElementById('metricLoadSub');
+        const metricJackLabel = document.getElementById('metricJackLabel');
+        const metricJack = document.getElementById('metricJack');
+        const metricJackSub = document.getElementById('metricJackSub');
+        const utilTitle = document.getElementById('utilTitle');
+        const utilText = document.getElementById('utilText');
+        const utilFill = document.getElementById('utilFill');
+        const heightReserveText = document.getElementById('heightReserveText');
+        const loadReserveText = document.getElementById('loadReserveText');
+        const planDesc = document.getElementById('planDesc');
+        const sideDesc = document.getElementById('sideDesc');
+        const planSvgHolder = document.getElementById('planSvgHolder');
+        const sideSvgHolder = document.getElementById('sideSvgHolder');
+
+        const dbTitle = document.getElementById('dbTitle');
+        const dbSubtitle = document.getElementById('dbSubtitle');
+        const viewCardsBtn = document.getElementById('viewCardsBtn');
+        const viewTableBtn = document.getElementById('viewTableBtn');
+        const cardsView = document.getElementById('cardsView');
+        const tableViewWrapper = document.getElementById('tableViewWrapper');
+        const swipeHint = document.getElementById('swipeHint');
+        const tableHead = document.getElementById('tableHead');
+        const tableBody = document.getElementById('tableBody');
+
+        const stickyDot = document.getElementById('stickyDot');
+        const stickyText = document.getElementById('stickyText');
+        const stickyJumpBtn = document.getElementById('stickyJumpBtn');
+
+        // Nastavenie verzie z jediného zdroja pravdy
+        headerVersionPill.textContent = APP_VERSION;
+        footerVersionLine.textContent = `Verzia ${APP_VERSION} • Aktualizované: ${APP_UPDATED} • Zdroj: Doka Staxo 100 – Permitted leg loads`;
+
+        // ============================================================
+        // FILTROVANIE A VYHODNOTENIE
+        // ============================================================
+        function getFrameOptions() {
+            if (state.system === 'free') {
+                return [
+                    { value: 'all', label: 'Všetky' },
+                    { value: 'up to 1.80', label: 'do 1,80 m' },
+                    { value: 'up to 1.20', label: 'do 1,20 m' }
+                ];
+            }
+            return [
+                { value: 'all', label: 'Všetky' },
+                { value: 'up to 1.80', label: 'do 1,80 m' },
+                { value: 'up to 1.20', label: 'do 1,20 m' },
+                { value: 'up to 1.20 (0.90)', label: 'do 1,20 m (0,90 m hore/dole)' }
+            ];
+        }
+
+        function getAvailableSpaces() {
+            const set = new Set();
+            STAXO_DATA.filter(r => r.system === state.system && (state.frameSize === 'all' || r.frameSize === state.frameSize))
+                      .forEach(r => set.add(r.space.toFixed(1)));
+            return set;
+        }
+
+        function getFilteredRows() {
+            return STAXO_DATA.filter(r => {
+                if (r.system !== state.system) return false;
+                if (state.frameSize !== 'all' && r.frameSize !== state.frameSize) return false;
+                if (state.space !== 'all' && r.space.toFixed(1) !== state.space) return false;
+                return true;
+            });
+        }
+
+        function evaluateRow(row) {
+            const loadV = state.head === 'restrained' ? row.restV : row.notRestV;
+            const loadH = row.system === 'free' ? (state.head === 'restrained' ? row.restH : row.notRestH) : null;
+            const headAllowed = loadV !== null;
+            const heightOk = state.targetHeight === null || row.maxH >= state.targetHeight;
+            const loadOk = state.targetLoad === null || (headAllowed && loadV >= state.targetLoad);
+            const pass = headAllowed && heightOk && loadOk;
+            return { loadV, loadH, headAllowed, heightOk, loadOk, pass };
+        }
+
+        function pickRecommendedRow(rows) {
+            if (rows.length === 0) return null;
+
+            if (state.manualRowId) {
+                const locked = rows.find(r => r.id === state.manualRowId);
+                if (locked) return locked;
+            }
+
+            const evaluated = rows.map(r => ({ row: r, ev: evaluateRow(r) }));
+            const passing = evaluated.filter(x => x.ev.pass);
+
+            if (passing.length > 0) {
+                passing.sort((a, b) => {
+                    // Najmenší počet rovín má prednosť
+                    if (a.row.planes !== b.row.planes) return a.row.planes - b.row.planes;
+                    // Pri zadanej cieľovej výške vyberieme najbližšiu vyhovujúcu maxH
+                    if (state.targetHeight !== null && a.row.maxH !== b.row.maxH) return a.row.maxH - b.row.maxH;
+                    // Inak vyššiu únosnosť V
+                    return (b.ev.loadV || 0) - (a.ev.loadV || 0);
+                });
+                return passing[0].row;
+            }
+
+            const allowed = evaluated.filter(x => x.ev.headAllowed);
+            if (allowed.length > 0) {
+                allowed.sort((a, b) => (b.ev.loadV || 0) - (a.ev.loadV || 0) || b.row.maxH - a.row.maxH);
+                return allowed[0].row;
+            }
+
+            return rows[0];
+        }
+
+        // ============================================================
+        // SVG SCHÉMY (optimalizované pre 375px mobilný displej)
+        // ============================================================
+        function buildPlanSVG(row) {
+            const count = row.planes;
+            const viewW = 360;
+            const viewH = 225;
+            const marginX = count >= 8 ? 38 : (count >= 5 ? 46 : 68);
+            const usableW = viewW - marginX * 2;
+            const gap = count > 1 ? usableW / (count - 1) : 0;
+            const topY = 68;
+            const botY = 160;
+
+            let diagonals = '';
+            let planes = '';
+
+            for (let i = 0; i < count - 1; i++) {
+                const x1 = marginX + i * gap;
+                const x2 = marginX + (i + 1) * gap;
+                diagonals += `
+                    <line x1="${x1}" y1="${topY}" x2="${x2}" y2="${botY}" stroke="#0f172a" stroke-width="${count >= 8 ? 1.5 : 2}" stroke-dasharray="5 3" opacity="0.55"/>
+                    <line x1="${x1}" y1="${botY}" x2="${x2}" y2="${topY}" stroke="#0f172a" stroke-width="${count >= 8 ? 1.5 : 2}" stroke-dasharray="5 3" opacity="0.55"/>
+                `;
+            }
+
+            for (let i = 0; i < count; i++) {
+                const x = marginX + i * gap;
+                planes += `
+                    <line x1="${x}" y1="${topY}" x2="${x}" y2="${botY}" stroke="#0f172a" stroke-width="${count >= 8 ? 4 : 5}" stroke-linecap="round"/>
+                    <circle cx="${x}" cy="${topY}" r="${count >= 8 ? 4.5 : 6}" fill="#f5b800" stroke="#0f172a" stroke-width="2"/>
+                    <circle cx="${x}" cy="${botY}" r="${count >= 8 ? 4.5 : 6}" fill="#f5b800" stroke="#0f172a" stroke-width="2"/>
+                    <text x="${x}" y="${botY + 22}" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">${i + 1}</text>
+                `;
+            }
+
+            // Kóta rozstupu rámov medzi 1. a 2. rovinou
+            const dX1 = marginX;
+            const dX2 = marginX + gap;
+            const dMid = (dX1 + dX2) / 2;
+
+            return `
+                <svg viewBox="0 0 ${viewW} ${viewH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pôdorys veže">
+                    <text x="${viewW / 2}" y="22" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">
+                        Min. ${count} ${count < 5 ? 'rámové roviny' : 'rámových rovín'} (diagonálne kríže)
+                    </text>
+
+                    <!-- Kóta rozstupu -->
+                    <line x1="${dX1}" y1="48" x2="${dX2}" y2="48" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="${dX1}" y1="41" x2="${dX1}" y2="55" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="${dX2}" y1="41" x2="${dX2}" y2="55" stroke="#0f172a" stroke-width="2"/>
+                    <text x="${count >= 8 ? dMid + 12 : dMid}" y="42" text-anchor="middle" font-size="13" font-weight="900" fill="#b45309">${fmtSpace(row.space)}</text>
+
+                    <!-- Šírka rámu -->
+                    <line x1="20" y1="${topY}" x2="20" y2="${botY}" stroke="#475569" stroke-width="2"/>
+                    <line x1="13" y1="${topY}" x2="27" y2="${topY}" stroke="#475569" stroke-width="2"/>
+                    <line x1="13" y1="${botY}" x2="27" y2="${botY}" stroke="#475569" stroke-width="2"/>
+                    <text x="14" y="${(topY + botY) / 2}" text-anchor="middle" font-size="12" font-weight="800" fill="#334155" transform="rotate(-90 14 ${(topY + botY) / 2})">${row.frameShort}</text>
+
+                    ${diagonals}
+                    ${planes}
+
+                    <text x="${viewW / 2}" y="209" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">
+                        Rozstup rámov: ${fmtSpace(row.space)} • Rám: ${row.frameShort}
+                    </text>
+                </svg>
+            `;
+        }
+
+        function buildSideSVG(row, ev) {
+            const isBraced = state.bracing === 'braced';
+            const isTopHeld = row.system === 'top';
+            const is090 = row.frameSize === 'up to 1.20 (0.90)';
+            const activeJackCm = isBraced ? row.bracedCm : row.unbracedCm;
+            const activeJackLabel = isBraced ? 'Zavetrené' : 'Nezavetrené';
+            const jackColor = isBraced ? '#15803d' : '#b45309';
+
+            const viewW = 360;
+            const viewH = 250;
+            const groundY = 212;
+            const topY = 48;
+            const jackPx = isBraced ? 34 : 22;
+            const frameTopY = topY + jackPx;
+            const frameBotY = groundY - jackPx;
+            const leftLegX = 112;
+            const rightLegX = 188;
+
+            // Horné zachytenie vs voľne stojace
+            const topHeader = isTopHeld ? `
+                <rect x="76" y="18" width="148" height="11" fill="#0f172a" rx="2"/>
+                <path d="M95 36 L108 36 M102 31 L108 36 L102 41" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                <path d="M205 36 L192 36 M198 31 L192 36 L198 41" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                <text x="150" y="13" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">HORNE ZACHYTENÉ</text>
+            ` : `
+                <line x1="90" y1="30" x2="210" y2="30" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+                <text x="150" y="21" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">VOĽNE STOJACI SYSTÉM</text>
+            `;
+
+            // Zavetrovacie rúry pre stav Zavetrené
+            const bracingBars = isBraced ? `
+                <line x1="${leftLegX - 2}" y1="${topY + jackPx / 2}" x2="${rightLegX + 2}" y2="${topY + jackPx / 2}" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
+                <line x1="${leftLegX - 2}" y1="${groundY - jackPx / 2}" x2="${rightLegX + 2}" y2="${groundY - jackPx / 2}" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
+            ` : '';
+
+            // Podlažia 0,90 m hore a dole pre variant up to 1.20 (0.90)
+            const midY1 = frameTopY + 26;
+            const midY2 = frameBotY - 26;
+            const storey090 = is090 ? `
+                <line x1="${leftLegX}" y1="${midY1}" x2="${rightLegX}" y2="${midY1}" stroke="#0f172a" stroke-width="3"/>
+                <line x1="${leftLegX}" y1="${midY2}" x2="${rightLegX}" y2="${midY2}" stroke="#0f172a" stroke-width="3"/>
+                <rect x="122" y="${frameTopY + 4}" width="56" height="17" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+                <text x="150" y="${frameTopY + 16}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400e">0,90 m</text>
+                <rect x="122" y="${frameBotY - 21}" width="56" height="17" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+                <text x="150" y="${frameBotY - 9}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400e">0,90 m</text>
+            ` : '';
+
+            // Šípka V a prípadne H (pre Voľne stojace)
+            const loadText = ev.headAllowed ? `V = ${ev.loadV} kN` : 'V = —';
+            const hArrow = row.system === 'free' && ev.headAllowed ? `
+                <line x1="62" y1="${topY + 4}" x2="96" y2="${topY + 4}" stroke="#b91c1c" stroke-width="2.5"/>
+                <polygon points="96,4 89,0 89,8" fill="#b91c1c"/>
+                <text x="76" y="${topY - 4}" text-anchor="middle" font-size="11" font-weight="900" fill="#b91c1c">H = ${ev.loadH} kN</text>
+            ` : '';
+
+            return `
+                <svg viewBox="0 0 ${viewW} ${viewH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bočný pohľad veže">
+                    ${topHeader}
+
+                    <!-- Šípka V -->
+                    <line x1="150" y1="30" x2="150" y2="${topY - 1}" stroke="#b91c1c" stroke-width="3"/>
+                    <text x="236" y="42" font-size="12.5" font-weight="900" fill="#b91c1c">${loadText}</text>
+                    ${hArrow}
+
+                    <!-- Podlaha -->
+                    <line x1="72" y1="${groundY}" x2="228" y2="${groundY}" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+
+                    <!-- Horné vretená -->
+                    <rect x="${leftLegX - 3}" y="${topY}" width="6" height="${jackPx}" fill="#f5b800" stroke="#0f172a" stroke-width="1.2"/>
+                    <rect x="${rightLegX - 3}" y="${topY}" width="6" height="${jackPx}" fill="#f5b800" stroke="#0f172a" stroke-width="1.2"/>
+
+                    <!-- Hlavná konštrukcia rámu -->
+                    <rect x="${leftLegX - 4}" y="${frameTopY}" width="8" height="${frameBotY - frameTopY}" fill="#0f172a" rx="1"/>
+                    <rect x="${rightLegX - 4}" y="${frameTopY}" width="8" height="${frameBotY - frameTopY}" fill="#0f172a" rx="1"/>
+                    <line x1="${leftLegX}" y1="${frameTopY}" x2="${rightLegX}" y2="${frameTopY}" stroke="#0f172a" stroke-width="4"/>
+                    <line x1="${leftLegX}" y1="${frameBotY}" x2="${rightLegX}" y2="${frameBotY}" stroke="#0f172a" stroke-width="4"/>
+                    <line x1="${leftLegX}" y1="${frameTopY}" x2="${rightLegX}" y2="${frameBotY}" stroke="#0f172a" stroke-width="2" opacity="0.45"/>
+                    <line x1="${rightLegX}" y1="${frameTopY}" x2="${leftLegX}" y2="${frameBotY}" stroke="#0f172a" stroke-width="2" opacity="0.45"/>
+                    ${storey090}
+
+                    <!-- Spodné vretená -->
+                    <rect x="${leftLegX - 3}" y="${frameBotY}" width="6" height="${jackPx}" fill="#f5b800" stroke="#0f172a" stroke-width="1.2"/>
+                    <rect x="${rightLegX - 3}" y="${frameBotY}" width="6" height="${jackPx}" fill="#f5b800" stroke="#0f172a" stroke-width="1.2"/>
+                    ${bracingBars}
+
+                    <!-- Kóta max. výšky vľavo -->
+                    <line x1="60" y1="${topY}" x2="60" y2="${groundY}" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="53" y1="${topY}" x2="67" y2="${topY}" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="53" y1="${groundY}" x2="67" y2="${groundY}" stroke="#0f172a" stroke-width="2"/>
+                    <text x="50" y="${(topY + groundY) / 2}" text-anchor="end" font-size="12.5" font-weight="900" fill="#0f172a">max.</text>
+                    <text x="50" y="${(topY + groundY) / 2 + 15}" text-anchor="end" font-size="12.5" font-weight="900" fill="#0f172a">${fmtNum(row.maxH, 1)} m</text>
+
+                    <!-- Kóty vysunutia vretien vpravo -->
+                    <line x1="210" y1="${topY}" x2="210" y2="${frameTopY}" stroke="${jackColor}" stroke-width="2"/>
+                    <line x1="204" y1="${topY}" x2="216" y2="${topY}" stroke="${jackColor}" stroke-width="2"/>
+                    <line x1="204" y1="${frameTopY}" x2="216" y2="${frameTopY}" stroke="${jackColor}" stroke-width="2"/>
+                    <text x="222" y="${(topY + frameTopY) / 2 + 4}" font-size="12.5" font-weight="900" fill="${jackColor}">max. ${activeJackCm} cm</text>
+
+                    <line x1="210" y1="${frameBotY}" x2="210" y2="${groundY}" stroke="${jackColor}" stroke-width="2"/>
+                    <line x1="204" y1="${frameBotY}" x2="216" y2="${frameBotY}" stroke="${jackColor}" stroke-width="2"/>
+                    <line x1="204" y1="${groundY}" x2="216" y2="${groundY}" stroke="${jackColor}" stroke-width="2"/>
+                    <text x="222" y="${(frameBotY + groundY) / 2 + 4}" font-size="12.5" font-weight="900" fill="${jackColor}">max. ${activeJackCm} cm</text>
+
+                    <!-- Štítok stavu zavetrenia -->
+                    <rect x="220" y="106" width="128" height="44" rx="8" fill="${isBraced ? '#dcfce7' : '#fef3c7'}" stroke="${isBraced ? '#15803d' : '#b45309'}" stroke-width="1.5"/>
+                    <text x="284" y="125" text-anchor="middle" font-size="12.5" font-weight="900" fill="${jackColor}">${activeJackLabel}</text>
+                    <text x="284" y="141" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">vysunutie vretien</text>
+
+                    <text x="${viewW / 2}" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">
+                        Nezavetrené: ${row.unbracedCm} cm • Zavetrené: ${row.bracedCm} cm (hore aj dole)
+                    </text>
+                </svg>
+            `;
+        }
+
+        // ============================================================
+        // VYKRESLENIE ROZHRANIA
+        // ============================================================
+        function renderControls() {
+            systemBtns.forEach(b => b.classList.toggle('active', b.dataset.system === state.system));
+            bracingBtns.forEach(b => b.classList.toggle('active', b.dataset.bracing === state.bracing));
+            headBtns.forEach(b => b.classList.toggle('active', b.dataset.head === state.head));
+
+            // Bezpečná aktualizácia selectu veľkosti rámov
+            const opts = getFrameOptions();
+            if (!opts.some(o => o.value === state.frameSize)) {
+                state.frameSize = 'all';
+            }
+            frameSizeSelect.innerHTML = opts.map(o =>
+                `<option value="${o.value}" ${state.frameSize === o.value ? 'selected' : ''}>${o.label}</option>`
+            ).join('');
+
+            // Rozstup rámov s označením nedostupných kombinácií
+            const availableSpaces = getAvailableSpaces();
+            if (state.space !== 'all' && !availableSpaces.has(state.space)) {
+                state.space = 'all';
+            }
+            const spaceChoices = [
+                { val: 'all', label: 'Všetky', ok: true },
+                { val: '1.5', label: '≥ 1,5 m', ok: availableSpaces.has('1.5') },
+                { val: '1.0', label: '≥ 1,0 m', ok: availableSpaces.has('1.0') },
+                { val: '0.6', label: '≥ 0,6 m', ok: availableSpaces.has('0.6') }
+            ];
+            interFramePills.innerHTML = spaceChoices.map(c =>
+                `<button type="button" class="pill-btn ${state.space === c.val ? 'active' : ''}" data-space="${c.val}" ${c.ok ? '' : 'disabled'}>${c.label}</button>`
+            ).join('');
+
+            interFramePills.querySelectorAll('[data-space]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.space = btn.dataset.space;
+                    state.manualRowId = null;
+                    renderAll();
+                });
+            });
+
+            clearHeightBtn.classList.toggle('visible', targetHeightInput.value.trim().length > 0);
+            clearLoadBtn.classList.toggle('visible', targetLoadInput.value.trim().length > 0);
+
+            viewCardsBtn.classList.toggle('active', state.viewMode === 'cards');
+            viewTableBtn.classList.toggle('active', state.viewMode === 'table');
+            cardsView.style.display = state.viewMode === 'cards' ? 'grid' : 'none';
+            tableViewWrapper.style.display = state.viewMode === 'table' ? 'block' : 'none';
+            swipeHint.classList.toggle('visible', state.viewMode === 'table');
+        }
+
+        function buildFailureHint(rows) {
+            const hasPass = rows.some(r => evaluateRow(r).pass);
+            if (hasPass) return '';
+
+            const hints = [];
+            if (state.head === 'notRestrained') {
+                hints.push('prepnite na „Zabezpečené hlavice“');
+            }
+            if (state.frameSize !== 'all' || state.space !== 'all') {
+                hints.push('rozšírte filter rámov/rozstupu na „Všetky“');
+            }
+            if (state.system === 'free') {
+                hints.push('skúste systém „Horne zachytené“');
+            } else if (state.frameSize !== 'up to 1.20 (0.90)') {
+                hints.push('skúste variant „do 1,20 m (0,90 m hore/dole)“');
+            }
+            return `Žiadna skladba v aktuálnom filtri nevyhovuje všetkým požiadavkám. Odporúčanie: ${hints.join(', ')}.`;
+        }
+
+        function renderRecommendation(filteredRows) {
+            const row = pickRecommendedRow(filteredRows);
+            if (!row) return;
+
+            const ev = evaluateRow(row);
+            const hasLimits = state.targetHeight !== null || state.targetLoad !== null;
+            const isBraced = state.bracing === 'braced';
+            const activeJack = isBraced ? row.bracedCm : row.unbracedCm;
+            const activeJackWord = isBraced ? 'Zavetrené' : 'Nezavetrené';
+
+            recCard.className = 'card rec-card';
+            stickyDot.className = 'sticky-dot';
+
+            if (!ev.headAllowed) {
+                recCard.classList.add('status-na');
+                stickyDot.classList.add('na');
+                recStatusBadge.className = 'status-badge na';
+                recStatusBadge.textContent = 'NEPOVOLENÉ (—)';
+            } else if (hasLimits) {
+                if (ev.pass) {
+                    recCard.classList.add('status-pass');
+                    stickyDot.classList.add('pass');
+                    recStatusBadge.className = 'status-badge pass';
+                    recStatusBadge.textContent = 'VYHOVUJE';
+                } else {
+                    recCard.classList.add('status-fail');
+                    stickyDot.classList.add('fail');
+                    recStatusBadge.className = 'status-badge fail';
+                    recStatusBadge.textContent = 'NEVYHOVUJE';
+                }
+            } else {
+                recStatusBadge.className = 'status-badge info';
+                recStatusBadge.textContent = 'NÁVRH BEZ LIMITOV';
+            }
+
+            manualLockBar.classList.toggle('visible', Boolean(state.manualRowId && row.id === state.manualRowId));
+
+            const hintMsg = (!ev.headAllowed || (hasLimits && !ev.pass)) ? buildFailureHint(filteredRows) : '';
+            hintBox.textContent = !ev.headAllowed
+                ? 'Nepovolené pre nezabezpečené hlavice (—). ' + hintMsg
+                : hintMsg;
+            hintBox.classList.toggle('visible', Boolean(hintMsg || !ev.headAllowed));
+
+            recTitle.textContent = state.manualRowId ? 'Vybraná skladba veže' : 'Odporúčaná skladba veže';
+            recSubtitle.textContent = `${row.system === 'free' ? 'Voľne stojace' : 'Horne zachytené'} • ${row.frameDisplay} • rozstup ${fmtSpace(row.space)}`;
+
+            // Metriky
+            metricPlanes.textContent = `≥ ${row.planes}`;
+            metricHeight.textContent = `${fmtNum(row.maxH, Number.isInteger(row.maxH) ? 0 : 1)} m`;
+
+            if (ev.headAllowed) {
+                metricLoadLabel.textContent = 'Dovolené V';
+                metricLoad.textContent = `${ev.loadV} kN`;
+                metricLoadSub.textContent = row.system === 'free'
+                    ? `Vodorovné H = ${ev.loadH} kN`
+                    : 'Horne zachytený systém';
+            } else {
+                metricLoadLabel.textContent = 'Dovolené V';
+                metricLoad.textContent = '—';
+                metricLoadSub.textContent = 'Nepovolené pre nezabezpečené hlavice';
+            }
+
+            metricJackLabel.textContent = `${activeJackWord} vretená`;
+            metricJack.textContent = `${activeJack} cm`;
+            metricJackSub.textContent = `Nezavetrené: ${row.unbracedCm} | Zavetrené: ${row.bracedCm}`;
+
+            // Využitie únosnosti & rezerva výšky
+            if (!ev.headAllowed) {
+                utilTitle.textContent = 'Využitie únosnosti';
+                utilText.textContent = 'Nepovolené (—)';
+                utilFill.style.width = '0%';
+                utilFill.style.backgroundColor = '#94a3b8';
+                loadReserveText.textContent = '';
+            } else if (state.targetLoad !== null) {
+                const pct = Math.round((state.targetLoad / ev.loadV) * 100);
+                const diff = ev.loadV - state.targetLoad;
+                utilTitle.textContent = `Využitie únosnosti (${fmtNum(state.targetLoad)} / ${ev.loadV} kN)`;
+                utilText.textContent = `${pct} %`;
+                utilFill.style.width = `${Math.min(pct, 100)}%`;
+                if (pct > 100) {
+                    utilFill.style.backgroundColor = '#b91c1c';
+                } else if (pct > 85) {
+                    utilFill.style.backgroundColor = '#b45309';
+                } else {
+                    utilFill.style.backgroundColor = '#15803d';
+                }
+                loadReserveText.textContent = diff >= 0
+                    ? `Rezerva V: +${fmtNum(diff, Number.isInteger(diff) ? 0 : 1)} kN`
+                    : `Prekročené o ${fmtNum(Math.abs(diff), Number.isInteger(diff) ? 0 : 1)} kN`;
+            } else {
+                utilTitle.textContent = 'Využitie únosnosti';
+                utilText.textContent = 'Zadajte zaťaženie V pre výpočet';
+                utilFill.style.width = '0%';
+                utilFill.style.backgroundColor = '#94a3b8';
+                loadReserveText.textContent = '';
+            }
+
+            if (state.targetHeight !== null) {
+                const hDiff = row.maxH - state.targetHeight;
+                heightReserveText.textContent = hDiff >= 0
+                    ? `Rezerva výšky: +${fmtNum(hDiff, 1)} m`
+                    : `Výška prekročená o ${fmtNum(Math.abs(hDiff), 1)} m`;
+            } else {
+                heightReserveText.textContent = 'Rezerva výšky: zadajte cieľovú výšku';
+            }
+
+            // SVG schémy
+            planDesc.textContent = `Min. ${row.planes} ${row.planes < 5 ? 'roviny' : 'rovín'} • rozstup ${fmtSpace(row.space)} • ${row.frameShort}`;
+            sideDesc.textContent = `${activeJackWord}: max. ${activeJack} cm hore aj dole`;
+            planSvgHolder.innerHTML = buildPlanSVG(row);
+            sideSvgHolder.innerHTML = buildSideSVG(row, ev);
+
+            // Spodná sticky lišta pre mobil
+            const stickyV = ev.headAllowed ? `${ev.loadV} kN` : '—';
+            stickyText.textContent = `Odporúčané: ≥${row.planes} roviny | max ${fmtNum(row.maxH, Number.isInteger(row.maxH) ? 0 : 1)} m | ${stickyV}`;
+        }
+
+        function renderDatabase(filteredRows) {
+            const activeRow = pickRecommendedRow(filteredRows);
+            const activeId = activeRow ? activeRow.id : null;
+            const isFree = state.system === 'free';
+            const hasLimits = state.targetHeight !== null || state.targetLoad !== null;
+
+            dbTitle.textContent = isFree
+                ? `Dovolené zaťaženia nôh – Voľne stojace (${filteredRows.length})`
+                : `Dovolené zaťaženia nôh – Horne zachytené (${filteredRows.length})`;
+            dbSubtitle.textContent = 'Ťuknite na kartu alebo riadok pre podrobnú schému';
+
+            // Kartové zobrazenie
+            cardsView.innerHTML = filteredRows.map(row => {
+                const ev = evaluateRow(row);
+                const cls = ['db-item-card'];
+                if (row.id === activeId) cls.push('item-selected');
+                else if (!ev.headAllowed) cls.push('item-na');
+                else if (hasLimits && ev.pass) cls.push('item-pass');
+
+                const badge = !ev.headAllowed
+                    ? `<span class="status-badge na">—</span>`
+                    : (hasLimits ? `<span class="status-badge ${ev.pass ? 'pass' : 'fail'}">${ev.pass ? 'OK' : 'LIMIT'}</span>` : '');
+
+                const activeJack = state.bracing === 'braced' ? `Z: ${row.bracedCm} cm` : `N: ${row.unbracedCm} cm`;
+
+                return `
+                    <div class="${cls.join(' ')}" data-rowid="${row.id}">
+                        <div class="db-item-top">
+                            <div class="db-item-title">${row.frameDisplay}</div>
+                            ${badge}
+                        </div>
+                        <div class="db-item-grid">
+                            <div class="db-kv"><span>Rozstup / roviny</span><strong>${fmtSpace(row.space)} • ≥ ${row.planes}</strong></div>
+                            <div class="db-kv"><span>Max. výška</span><strong>${fmtNum(row.maxH, Number.isInteger(row.maxH) ? 0 : 1)} m</strong></div>
+                            <div class="db-kv"><span>Vretená (${state.bracing === 'braced' ? 'Zavetrené' : 'Nezavetrené'})</span><strong>${activeJack}</strong></div>
+                            <div class="db-kv"><span>Dovolené V</span><strong>${ev.headAllowed ? ev.loadV + ' kN' : '—'}</strong></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Tabuľkové zobrazenie
+            if (isFree) {
+                tableHead.innerHTML = `
+                    <tr>
+                        <th rowspan="2">Veľkosť rámu</th>
+                        <th rowspan="2">Vretená [cm]<br><small>(Nezavetrené / Zavetrené)</small></th>
+                        <th rowspan="2">Rozstup rámov</th>
+                        <th rowspan="2">Min. rovín</th>
+                        <th rowspan="2">Max. výška [m]</th>
+                        <th colspan="2">Zabezpečené hlavice</th>
+                        <th colspan="2">Nezabezpečené hlavice</th>
+                    </tr>
+                    <tr>
+                        <th>V [kN]</th><th>H [kN]</th><th>V [kN]</th><th>H [kN]</th>
+                    </tr>
+                `;
+            } else {
+                tableHead.innerHTML = `
+                    <tr>
+                        <th>Veľkosť rámu</th>
+                        <th>Vretená [cm]<br><small>(Nezavetrené / Zavetrené)</small></th>
+                        <th>Rozstup rámov</th>
+                        <th>Min. rovín</th>
+                        <th>Max. výška [m]</th>
+                        <th>Zabezpečené hlavice<br>V [kN]</th>
+                        <th>Nezabezpečené hlavice<br>V [kN]</th>
+                    </tr>
+                `;
+            }
+
+            tableBody.innerHTML = filteredRows.map(row => {
+                const ev = evaluateRow(row);
+                const cls = [];
+                if (row.id === activeId) cls.push('row-selected');
+                else if (!ev.headAllowed) cls.push('row-na');
+                else if (hasLimits && ev.pass) cls.push('row-pass');
+
+                const jackHtml = `
+                    <div class="jack-pair">
+                        <span class="jack-chip ${state.bracing === 'unbraced' ? 'active' : ''}" title="Nezavetrené">N: ${row.unbracedCm}</span>
+                        <span class="jack-chip ${state.bracing === 'braced' ? 'active' : ''}" title="Zavetrené">Z: ${row.bracedCm}</span>
+                    </div>
+                `;
+
+                if (isFree) {
+                    return `
+                        <tr class="${cls.join(' ')}" data-rowid="${row.id}">
+                            <td class="cell-left">${row.frameDisplay}</td>
+                            <td>${jackHtml}</td>
+                            <td>${fmtSpace(row.space)}</td>
+                            <td><strong>≥ ${row.planes}</strong></td>
+                            <td><strong>${fmtNum(row.maxH, Number.isInteger(row.maxH) ? 0 : 1)}</strong></td>
+                            <td><strong>${row.restV}</strong></td>
+                            <td>${row.restH}</td>
+                            <td>${row.notRestV !== null ? `<strong>${row.notRestV}</strong>` : '—'}</td>
+                            <td>${row.notRestH !== null ? row.notRestH : '—'}</td>
+                        </tr>
+                    `;
+                }
+                return `
+                    <tr class="${cls.join(' ')}" data-rowid="${row.id}">
+                        <td class="cell-left">${row.frameDisplay}</td>
+                        <td>${jackHtml}</td>
+                        <td>${fmtSpace(row.space)}</td>
+                        <td><strong>≥ ${row.planes}</strong></td>
+                        <td><strong>${fmtNum(row.maxH, Number.isInteger(row.maxH) ? 0 : 1)}</strong></td>
+                        <td><strong>${row.restV}</strong></td>
+                        <td>${row.notRestV !== null ? `<strong>${row.notRestV}</strong>` : '—'}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Kliknutie na riadok alebo kartu uzamkne detail
+            document.querySelectorAll('[data-rowid]').forEach(el => {
+                el.addEventListener('click', () => {
+                    state.manualRowId = el.dataset.rowid;
+                    renderAll();
+                    if (window.innerWidth < 980) {
+                        recCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+        }
+
+        function renderAll() {
+            renderControls();
+            const filtered = getFilteredRows();
+            renderRecommendation(filtered);
+            renderDatabase(filtered);
+        }
+
+        // ============================================================
+        // UDALOSTI
+        // ============================================================
+        systemBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.system = btn.dataset.system;
+                state.frameSize = 'all';
+                state.space = 'all';
+                state.manualRowId = null;
+                renderAll();
+            });
+        });
+
+        bracingBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.bracing = btn.dataset.bracing;
+                renderAll();
+            });
+        });
+
+        headBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.head = btn.dataset.head;
+                renderAll();
+            });
+        });
+
+        frameSizeSelect.addEventListener('change', (e) => {
+            state.frameSize = e.target.value;
+            state.space = 'all';
+            state.manualRowId = null;
+            renderAll();
+        });
+
+        targetHeightInput.addEventListener('input', (e) => {
+            state.targetHeight = parseSkNumber(e.target.value);
+            state.manualRowId = null;
+            renderAll();
+        });
+
+        targetLoadInput.addEventListener('input', (e) => {
+            state.targetLoad = parseSkNumber(e.target.value);
+            state.manualRowId = null;
+            renderAll();
+        });
+
+        clearHeightBtn.addEventListener('click', () => {
+            targetHeightInput.value = '';
+            state.targetHeight = null;
+            state.manualRowId = null;
+            renderAll();
+        });
+
+        clearLoadBtn.addEventListener('click', () => {
+            targetLoadInput.value = '';
+            state.targetLoad = null;
+            state.manualRowId = null;
+            renderAll();
+        });
+
+        resetInputsBtn.addEventListener('click', () => {
+            targetHeightInput.value = '';
+            targetLoadInput.value = '';
+            state.targetHeight = null;
+            state.targetLoad = null;
+            state.manualRowId = null;
+            renderAll();
+        });
+
+        unlockRowBtn.addEventListener('click', () => {
+            state.manualRowId = null;
+            renderAll();
+        });
+
+        viewCardsBtn.addEventListener('click', () => {
+            state.viewMode = 'cards';
+            renderAll();
+        });
+
+        viewTableBtn.addEventListener('click', () => {
+            state.viewMode = 'table';
+            renderAll();
+        });
+
+        stickyJumpBtn.addEventListener('click', () => {
+            recCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        printBtn.addEventListener('click', () => window.print());
+
+        window.addEventListener('DOMContentLoaded', renderAll);
+    </script>
+</body>
+</html>
