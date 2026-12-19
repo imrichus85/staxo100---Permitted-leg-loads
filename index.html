@@ -274,6 +274,13 @@
             margin-bottom: 8px;
         }
 
+        .control-hint {
+            font-size: 0.74rem;
+            color: var(--slate-500);
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
         .seg-grid-2 {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -663,16 +670,35 @@
             flex-direction: column;
         }
 
+        .schematic-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
         .schematic-title {
             font-size: 0.86rem;
             font-weight: 800;
             color: var(--slate-900);
         }
 
+        .scale-chip {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: var(--slate-700);
+            background: var(--slate-100);
+            border: 1px solid var(--slate-300);
+            padding: 2px 7px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
         .schematic-desc {
             font-size: 0.75rem;
             color: var(--slate-600);
-            margin: 2px 0 10px 0;
+            margin: 3px 0 10px 0;
         }
 
         .svg-holder {
@@ -752,7 +778,7 @@
             width: 100%;
             border-collapse: collapse;
             font-size: 0.84rem;
-            min-width: 720px;
+            min-width: 780px;
         }
 
         thead th {
@@ -808,7 +834,7 @@
         .jack-chip {
             padding: 2px 7px;
             border-radius: 6px;
-            font-size: 0.76rem;
+            font-size: 0.75rem;
             font-weight: 800;
             background: var(--slate-100);
             color: var(--slate-700);
@@ -995,7 +1021,6 @@
             .mobile-sticky-bar {
                 display: flex;
             }
-            /* Extra spodný priestor aby lišta neprekrývala pätičku */
             body {
                 padding-bottom: calc(74px + env(safe-area-inset-bottom));
             }
@@ -1031,7 +1056,7 @@
                 <div class="brand-text">
                     <div class="brand-title-row">
                         <h1>Návrh a únosnosť veží</h1>
-                        <span id="headerVersionPill" class="version-pill">v1.2</span>
+                        <span id="headerVersionPill" class="version-pill">v1.3</span>
                     </div>
                     <p>Offline kalkulačka pre stavbu a mobilné zariadenia</p>
                 </div>
@@ -1057,7 +1082,7 @@
                     <div class="card-header">
                         <div>
                             <h2 class="card-title">Vstupné parametre</h2>
-                            <p class="card-subtitle">Zvoľte systém, zavetrenie vretien a limity</p>
+                            <p class="card-subtitle">Zvoľte systém, vretená, geometriu a limity</p>
                         </div>
                     </div>
 
@@ -1066,54 +1091,55 @@
                         <label class="control-label">1. Typ systému</label>
                         <div class="seg-stack">
                             <button type="button" class="seg-btn align-left active" data-system="free">
-                                <span class="seg-title">Voľne stojace</span>
-                                <span class="seg-sub">Bez zavetrenia, bez horného zachytenia</span>
+                                <span class="seg-title">Voľne stojace systémy</span>
+                                <span class="seg-sub">Bez ukotvenia</span>
                             </button>
                             <button type="button" class="seg-btn align-left" data-system="top">
-                                <span class="seg-title">Horne zachytené</span>
-                                <span class="seg-sub">Napr. uzavretý priestor alebo so zavetrením</span>
+                                <span class="seg-title">Systémy držané v hlaviciach</span>
+                                <span class="seg-sub">Uzavretý priestor alebo ukotvenie</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Stav zavetrenia vretien -->
+                    <!-- Vysunutie hlavového a pätkového vretena -->
                     <div class="control-group">
-                        <label class="control-label">2. Stav zavetrenia vretien</label>
+                        <label class="control-label">2. Vysunutie hlavového a pätkového vretena</label>
                         <div class="seg-grid-2">
                             <button type="button" class="seg-btn active" data-bracing="unbraced">
-                                <span class="seg-title">Nezavetrené</span>
-                                <span class="seg-sub">Unbraced</span>
+                                <span class="seg-title">Bez zavetrovania</span>
+                                <span class="seg-sub">Voľné vretená</span>
                             </button>
                             <button type="button" class="seg-btn" data-bracing="braced">
-                                <span class="seg-title">Zavetrené</span>
-                                <span class="seg-sub">Braced</span>
+                                <span class="seg-title">So zavetrovaním</span>
+                                <span class="seg-sub">Zavetrené vretená</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Veľkosť rámu -->
+                    <!-- Výška rámu -->
                     <div class="control-group">
-                        <label for="frameSizeSelect" class="control-label">3. Veľkosť rámu [m]</label>
+                        <label for="frameSizeSelect" class="control-label">3. Výška rámu [m]</label>
                         <select id="frameSizeSelect"></select>
+                        <div class="control-hint">Stála šírka rámu b = 1,524 m (v návode ~152 cm)</div>
                     </div>
 
-                    <!-- Rozstup rámov -->
+                    <!-- Rozstup diagonálnych krížov a -->
                     <div class="control-group">
-                        <label class="control-label">4. Rozstup rámov [m]</label>
+                        <label class="control-label">4. Rozstup diagonálnych krížov a [m]</label>
                         <div id="interFramePills" class="pill-grid"></div>
                     </div>
 
-                    <!-- Zabezpečenie hlavíc -->
+                    <!-- Hlavice -->
                     <div class="control-group">
-                        <label class="control-label">5. Hlavice (Head units)</label>
+                        <label class="control-label">5. Hlavice</label>
                         <div class="seg-grid-2">
                             <button type="button" class="seg-btn active" data-head="restrained">
-                                <span class="seg-title">Zabezpečené hlavice</span>
-                                <span class="seg-sub">Restrained</span>
+                                <span class="seg-title">Hlavice upevnené</span>
+                                <span class="seg-sub">Proti posunu</span>
                             </button>
                             <button type="button" class="seg-btn" data-head="notRestrained">
-                                <span class="seg-title">Nezabezpečené hlavice</span>
-                                <span class="seg-sub">Not restrained</span>
+                                <span class="seg-title">Hlavice neupevnené</span>
+                                <span class="seg-sub">Bez zachytenia</span>
                             </button>
                         </div>
                     </div>
@@ -1165,22 +1191,22 @@
                     <div class="metric-box accent-box">
                         <div class="metric-label">Počet rovín rámov</div>
                         <div id="metricPlanes" class="metric-value">≥ 2</div>
-                        <div class="metric-sub">spojených diagonálami</div>
+                        <div class="metric-sub">prepojených diagonálnymi krížmi</div>
                     </div>
                     <div class="metric-box">
                         <div class="metric-label">Max. výška veže</div>
                         <div id="metricHeight" class="metric-value">7,8 m</div>
-                        <div class="metric-sub">bez medzikotvenia</div>
+                        <div class="metric-sub">bez medziúrovne kotvenia</div>
                     </div>
                     <div class="metric-box accent-box">
                         <div id="metricLoadLabel" class="metric-label">Dovolené V</div>
                         <div id="metricLoad" class="metric-value">63 kN</div>
-                        <div id="metricLoadSub" class="metric-sub">H = 1 kN</div>
+                        <div id="metricLoadSub" class="metric-sub">Vodorovné H = 1 kN</div>
                     </div>
                     <div class="metric-box">
-                        <div id="metricJackLabel" class="metric-label">Max. vysunutie vretien</div>
+                        <div id="metricJackLabel" class="metric-label">Vretená (bez zavetrovania)</div>
                         <div id="metricJack" class="metric-value">30 cm</div>
-                        <div id="metricJackSub" class="metric-sub">Nezavetrené: 30 | Zavetrené: 70</div>
+                        <div id="metricJackSub" class="metric-sub">Bez zav.: 30 | So zav.: 70</div>
                     </div>
                 </div>
 
@@ -1202,13 +1228,19 @@
                 <!-- Živé SVG schémy -->
                 <div class="schematics-grid">
                     <div class="schematic-card">
-                        <div class="schematic-title">Pôdorys veže (viacrovinová veža)</div>
-                        <div id="planDesc" class="schematic-desc">Rozmiestnenie rovín a diagonálnych krížov</div>
+                        <div class="schematic-title-row">
+                            <div class="schematic-title">Pôdorys veže (viacrovinová veža)</div>
+                            <span class="scale-chip">Mierka 58 px/m</span>
+                        </div>
+                        <div id="planDesc" class="schematic-desc">Stála šírka rámu b = 1,524 m • rozstup krížov a</div>
                         <div id="planSvgHolder" class="svg-holder"></div>
                     </div>
                     <div class="schematic-card">
-                        <div class="schematic-title">Bočný pohľad</div>
-                        <div id="sideDesc" class="schematic-desc">Horné a dolné vysunutie vretien, kotvenie</div>
+                        <div class="schematic-title-row">
+                            <div class="schematic-title">Bočný pohľad na rám</div>
+                            <span class="scale-chip">b = 1,524 m</span>
+                        </div>
+                        <div id="sideDesc" class="schematic-desc">Vysunutie hlavového a pätkového vretena, kotvenie</div>
                         <div id="sideSvgHolder" class="svg-holder"></div>
                     </div>
                 </div>
@@ -1220,8 +1252,8 @@
         <section class="card">
             <div class="card-header">
                 <div>
-                    <h2 id="dbTitle" class="card-title">Dovolené zaťaženia nôh – Voľne stojace</h2>
-                    <p id="dbSubtitle" class="card-subtitle">Ťuknite na kartu alebo riadok pre zobrazenie schémy</p>
+                    <h2 id="dbTitle" class="card-title">Dovolené zaťaženia nôh – Voľne stojace systémy</h2>
+                    <p id="dbSubtitle" class="card-subtitle">Ťuknite na kartu alebo riadok pre zobrazenie schémy • stála šírka rámu b = 1,524 m</p>
                 </div>
                 <div class="db-header-controls">
                     <div class="view-toggle" role="group" aria-label="Prepínač zobrazenia">
@@ -1247,14 +1279,14 @@
         <!-- 4. Technické upozornenie -->
         <div class="disclaimer-box">
             <strong>Technické upozornenie</strong>
-            Pri montáži veží môžu byť potrebné dočasné medzikotviace roviny (intermediate anchoring planes). Výpočet slúži na rýchlu orientáciu na základe tabuľky dovolených zaťažení nôh Staxo 100; pre finálnu statiku vždy overte aktuálny technický návod Doka.
+            Pri montáži veží môžu byť potrebné dočasné medziúrovne kotvenia. Výpočet slúži na rýchlu orientáciu na základe tabuľky dovolených zaťažení nôh systému Staxo 100 s pevnou šírkou rámu b = 1,524 m (cca 152 cm) a premenlivým rozstupom diagonálnych krížov a; pre finálnu statiku vždy overte aktuálny technický návod Doka Staxo 100 (999804324 – 11/2023).
         </div>
     </main>
 
     <!-- Pätička -->
     <footer class="app-footer">
         <div class="footer-inner" id="footerVersionLine">
-            Verzia v1.2 • Aktualizované: 19. 12. 2026 • Zdroj: Doka Staxo 100 – Permitted leg loads
+            Verzia v1.3 • Aktualizované: 19. 12. 2026 • Zdroj: Doka Staxo 100 (999804324 – 11/2023)
         </div>
     </footer>
 
@@ -1269,13 +1301,16 @@
 
     <script>
         // ============================================================
-        // JEDINÝ ZDROJ PRAVDY PRE VERZIU APLIKÁCIE
+        // JEDINÝ ZDROJ PRAVDY PRE VERZIU A KONŠTANTY SYSTÉMU
         // ============================================================
-        const APP_VERSION = 'v1.2';
+        const APP_VERSION = 'v1.3';
         const APP_UPDATED = '19. 12. 2026';
+        const SOURCE_DOC = 'Doka Staxo 100 (999804324 – 11/2023)';
+        const FRAME_WIDTH_M = 1.524;       // stála šírka rámu Staxo 100 (v návode ~152 cm)
+        const PLAN_SCALE_PX_PER_M = 58;    // reálna mierka pôdorysu v px/m
 
         // ============================================================
-        // OVERENÁ DATABÁZA (Permitted leg loads)
+        // DATABÁZA DOVOLENÝCH ZAŤAŽENÍ NÔH (zachované hodnoty z v1.2)
         // ============================================================
         const STAXO_DATA = [
             // 1. Voľne stojace systémy (9 riadkov)
@@ -1289,7 +1324,7 @@
             { id: 'F8', system: 'free', frameSize: 'up to 1.20', frameDisplay: 'do 1,20 m', frameShort: '≤ 1,20 m', unbracedCm: 30, bracedCm: 45, space: 0.6, planes: 5, maxH: 7.8,  restV: 77, restH: 1, notRestV: null, notRestH: null },
             { id: 'F9', system: 'free', frameSize: 'up to 1.20', frameDisplay: 'do 1,20 m', frameShort: '≤ 1,20 m', unbracedCm: 30, bracedCm: 45, space: 0.6, planes: 8, maxH: 15,   restV: 65, restH: 1, notRestV: null, notRestH: null },
 
-            // 2. Horne zachytené systémy (13 riadkov, bez stĺpca H)
+            // 2. Systémy držané v hlaviciach (13 riadkov, bez stĺpca H)
             { id: 'T1',  system: 'top', frameSize: 'up to 1.80',        frameDisplay: 'do 1,80 m',                                        frameShort: '≤ 1,80 m',        unbracedCm: 30, bracedCm: 70, space: 1.5, planes: 2, maxH: 3.2, restV: 67,  notRestV: 60 },
             { id: 'T2',  system: 'top', frameSize: 'up to 1.80',        frameDisplay: 'do 1,80 m',                                        frameShort: '≤ 1,80 m',        unbracedCm: 30, bracedCm: 70, space: 1.5, planes: 2, maxH: 20,  restV: 70,  notRestV: 61 },
             { id: 'T3',  system: 'top', frameSize: 'up to 1.20',        frameDisplay: 'do 1,20 m',                                        frameShort: '≤ 1,20 m',        unbracedCm: 30, bracedCm: 45, space: 1.5, planes: 2, maxH: 2.1, restV: 89,  notRestV: null },
@@ -1330,6 +1365,10 @@
 
         function fmtSpace(val) {
             return `≥ ${val.toFixed(1).replace('.', ',')} m`;
+        }
+
+        function fmtPlanesWord(count) {
+            return count < 5 ? 'roviny' : 'rovín';
         }
 
         function parseSkNumber(raw) {
@@ -1396,7 +1435,7 @@
 
         // Nastavenie verzie z jediného zdroja pravdy
         headerVersionPill.textContent = APP_VERSION;
-        footerVersionLine.textContent = `Verzia ${APP_VERSION} • Aktualizované: ${APP_UPDATED} • Zdroj: Doka Staxo 100 – Permitted leg loads`;
+        footerVersionLine.textContent = `Verzia ${APP_VERSION} • Aktualizované: ${APP_UPDATED} • Zdroj: ${SOURCE_DOC}`;
 
         // ============================================================
         // FILTROVANIE A VYHODNOTENIE
@@ -1456,11 +1495,8 @@
 
             if (passing.length > 0) {
                 passing.sort((a, b) => {
-                    // Najmenší počet rovín má prednosť
                     if (a.row.planes !== b.row.planes) return a.row.planes - b.row.planes;
-                    // Pri zadanej cieľovej výške vyberieme najbližšiu vyhovujúcu maxH
                     if (state.targetHeight !== null && a.row.maxH !== b.row.maxH) return a.row.maxH - b.row.maxH;
-                    // Inak vyššiu únosnosť V
                     return (b.ev.loadV || 0) - (a.ev.loadV || 0);
                 });
                 return passing[0].row;
@@ -1476,68 +1512,102 @@
         }
 
         // ============================================================
-        // SVG SCHÉMY (optimalizované pre 375px mobilný displej)
+        // SVG SCHÉMY (reálna mierka pôdorysu 58 px/m, b = 1,524 m)
         // ============================================================
         function buildPlanSVG(row) {
             const count = row.planes;
-            const viewW = 360;
-            const viewH = 225;
-            const marginX = count >= 8 ? 38 : (count >= 5 ? 46 : 68);
-            const usableW = viewW - marginX * 2;
-            const gap = count > 1 ? usableW / (count - 1) : 0;
-            const topY = 68;
-            const botY = 160;
+            const viewW = 400;
+            const viewH = 250;
+
+            const bPx = FRAME_WIDTH_M * PLAN_SCALE_PX_PER_M;          // 88,39 px konšt.
+            const aPx = row.space * PLAN_SCALE_PX_PER_M;              // 87,0 / 58,0 / 34,8 px
+            const totalLenM = (count - 1) * row.space;
+            const totalLenPx = totalLenM * PLAN_SCALE_PX_PER_M;       // max 243,6 px (F9)
+
+            // Vycentrovanie s rezervou vľavo pre kótu b = 1,524 m
+            const centerX = 226;
+            const startX = Math.max(92, centerX - totalLenPx / 2);
+            const endX = startX + totalLenPx;
+
+            const topY = 92;
+            const botY = topY + bPx;
+            const midY = (topY + botY) / 2;
 
             let diagonals = '';
             let planes = '';
 
             for (let i = 0; i < count - 1; i++) {
-                const x1 = marginX + i * gap;
-                const x2 = marginX + (i + 1) * gap;
+                const x1 = startX + i * aPx;
+                const x2 = x1 + aPx;
                 diagonals += `
-                    <line x1="${x1}" y1="${topY}" x2="${x2}" y2="${botY}" stroke="#0f172a" stroke-width="${count >= 8 ? 1.5 : 2}" stroke-dasharray="5 3" opacity="0.55"/>
-                    <line x1="${x1}" y1="${botY}" x2="${x2}" y2="${topY}" stroke="#0f172a" stroke-width="${count >= 8 ? 1.5 : 2}" stroke-dasharray="5 3" opacity="0.55"/>
+                    <line x1="${x1.toFixed(1)}" y1="${topY}" x2="${x2.toFixed(1)}" y2="${botY.toFixed(1)}" stroke="#0f172a" stroke-width="${count >= 8 ? 1.5 : 2}" stroke-dasharray="5 3" opacity="0.52"/>
+                    <line x1="${x1.toFixed(1)}" y1="${botY.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${topY}" stroke="#0f172a" stroke-width="${count >= 8 ? 1.5 : 2}" stroke-dasharray="5 3" opacity="0.52"/>
                 `;
             }
 
             for (let i = 0; i < count; i++) {
-                const x = marginX + i * gap;
+                const x = startX + i * aPx;
                 planes += `
-                    <line x1="${x}" y1="${topY}" x2="${x}" y2="${botY}" stroke="#0f172a" stroke-width="${count >= 8 ? 4 : 5}" stroke-linecap="round"/>
-                    <circle cx="${x}" cy="${topY}" r="${count >= 8 ? 4.5 : 6}" fill="#f5b800" stroke="#0f172a" stroke-width="2"/>
-                    <circle cx="${x}" cy="${botY}" r="${count >= 8 ? 4.5 : 6}" fill="#f5b800" stroke="#0f172a" stroke-width="2"/>
-                    <text x="${x}" y="${botY + 22}" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">${i + 1}</text>
+                    <line x1="${x.toFixed(1)}" y1="${topY}" x2="${x.toFixed(1)}" y2="${botY.toFixed(1)}" stroke="#0f172a" stroke-width="${count >= 8 ? 4 : 5}" stroke-linecap="round"/>
+                    <circle cx="${x.toFixed(1)}" cy="${topY}" r="${count >= 8 ? 4.5 : 5.8}" fill="#f5b800" stroke="#0f172a" stroke-width="2"/>
+                    <circle cx="${x.toFixed(1)}" cy="${botY.toFixed(1)}" r="${count >= 8 ? 4.5 : 5.8}" fill="#f5b800" stroke="#0f172a" stroke-width="2"/>
+                    <text x="${x.toFixed(1)}" y="${(botY + 20).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">${i + 1}</text>
                 `;
             }
 
-            // Kóta rozstupu rámov medzi 1. a 2. rovinou
-            const dX1 = marginX;
-            const dX2 = marginX + gap;
-            const dMid = (dX1 + dX2) / 2;
+            // Kóta rozstupu jedného poľa a (medzi 1. a 2. rovinou)
+            const aLineY = 74;
+            const aMid = startX + aPx / 2;
+            const aLabelX = aPx < 62 ? startX + 31 : aMid;
+            const aLabelBgW = 58;
+
+            // Celková kumulatívna kóta Σa (pre 3 a viac rovín)
+            const sumDimSvg = count >= 3 ? `
+                <line x1="${startX.toFixed(1)}" y1="48" x2="${endX.toFixed(1)}" y2="48" stroke="#0f172a" stroke-width="1.8"/>
+                <line x1="${startX.toFixed(1)}" y1="41" x2="${startX.toFixed(1)}" y2="55" stroke="#0f172a" stroke-width="1.8"/>
+                <line x1="${endX.toFixed(1)}" y1="41" x2="${endX.toFixed(1)}" y2="55" stroke="#0f172a" stroke-width="1.8"/>
+                <rect x="${((startX + endX) / 2 - 42).toFixed(1)}" y="34" width="84" height="17" rx="4" fill="#f8fafc"/>
+                <text x="${((startX + endX) / 2).toFixed(1)}" y="46" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0f172a">Σa = ${fmtNum(totalLenM, 1)} m</text>
+            ` : '';
+
+            // Kóta stálej šírky rámu b = 1,524 m vľavo
+            const dimBX = startX - 24;
+            const labelBX = dimBX - 12;
+
+            // Spodný popis (zahŕňa Σa pri ≥3 rovinách)
+            const sumCaption = count >= 3 ? ` • Σa = ${fmtNum(totalLenM, 1)} m` : '';
 
             return `
-                <svg viewBox="0 0 ${viewW} ${viewH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pôdorys veže">
-                    <text x="${viewW / 2}" y="22" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">
+                <svg viewBox="0 0 ${viewW} ${viewH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pôdorys veže v mierke 58 px/m">
+                    <text x="${viewW / 2}" y="21" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">
                         Min. ${count} ${count < 5 ? 'rámové roviny' : 'rámových rovín'} (diagonálne kríže)
                     </text>
 
-                    <!-- Kóta rozstupu -->
-                    <line x1="${dX1}" y1="48" x2="${dX2}" y2="48" stroke="#0f172a" stroke-width="2"/>
-                    <line x1="${dX1}" y1="41" x2="${dX1}" y2="55" stroke="#0f172a" stroke-width="2"/>
-                    <line x1="${dX2}" y1="41" x2="${dX2}" y2="55" stroke="#0f172a" stroke-width="2"/>
-                    <text x="${count >= 8 ? dMid + 12 : dMid}" y="42" text-anchor="middle" font-size="13" font-weight="900" fill="#b45309">${fmtSpace(row.space)}</text>
+                    ${sumDimSvg}
 
-                    <!-- Šírka rámu -->
-                    <line x1="20" y1="${topY}" x2="20" y2="${botY}" stroke="#475569" stroke-width="2"/>
-                    <line x1="13" y1="${topY}" x2="27" y2="${topY}" stroke="#475569" stroke-width="2"/>
-                    <line x1="13" y1="${botY}" x2="27" y2="${botY}" stroke="#475569" stroke-width="2"/>
-                    <text x="14" y="${(topY + botY) / 2}" text-anchor="middle" font-size="12" font-weight="800" fill="#334155" transform="rotate(-90 14 ${(topY + botY) / 2})">${row.frameShort}</text>
+                    <!-- Kóta rozstupu krížov a -->
+                    <line x1="${startX.toFixed(1)}" y1="${aLineY}" x2="${(startX + aPx).toFixed(1)}" y2="${aLineY}" stroke="#b45309" stroke-width="2"/>
+                    <line x1="${startX.toFixed(1)}" y1="${aLineY - 6}" x2="${startX.toFixed(1)}" y2="${aLineY + 6}" stroke="#b45309" stroke-width="2"/>
+                    <line x1="${(startX + aPx).toFixed(1)}" y1="${aLineY - 6}" x2="${(startX + aPx).toFixed(1)}" y2="${aLineY + 6}" stroke="#b45309" stroke-width="2"/>
+                    <rect x="${(aLabelX - aLabelBgW / 2).toFixed(1)}" y="${aLineY - 19}" width="${aLabelBgW}" height="15" rx="3" fill="#f8fafc"/>
+                    <text x="${aLabelX.toFixed(1)}" y="${aLineY - 8}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#b45309">a ${fmtSpace(row.space)}</text>
+
+                    <!-- Kóta konštantnej šírky rámu b = 1,524 m -->
+                    <line x1="${dimBX.toFixed(1)}" y1="${topY}" x2="${dimBX.toFixed(1)}" y2="${botY.toFixed(1)}" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="${(dimBX - 6).toFixed(1)}" y1="${topY}" x2="${(dimBX + 6).toFixed(1)}" y2="${topY}" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="${(dimBX - 6).toFixed(1)}" y1="${botY.toFixed(1)}" x2="${(dimBX + 6).toFixed(1)}" y2="${botY.toFixed(1)}" stroke="#0f172a" stroke-width="2"/>
+                    <text x="${labelBX.toFixed(1)}" y="${midY.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0f172a" transform="rotate(-90 ${labelBX.toFixed(1)} ${midY.toFixed(1)})">b = 1,524 m</text>
+                    <text x="${(dimBX - 27).toFixed(1)}" y="${midY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b" transform="rotate(-90 ${(dimBX - 27).toFixed(1)} ${midY.toFixed(1)})">stála šírka</text>
 
                     ${diagonals}
                     ${planes}
 
-                    <text x="${viewW / 2}" y="209" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">
-                        Rozstup rámov: ${fmtSpace(row.space)} • Rám: ${row.frameShort}
+                    <!-- Grafická legenda osi -->
+                    <text x="${viewW / 2}" y="224" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">
+                        b = 1,524 m (konšt. rám) • a ${fmtSpace(row.space)} (kríže)${sumCaption}
+                    </text>
+                    <text x="${viewW / 2}" y="240" text-anchor="middle" font-size="10.2" font-weight="700" fill="#64748b">
+                        Výška rámu: ${row.frameShort} • mierka pôdorysu: ${PLAN_SCALE_PX_PER_M} px/m
                     </text>
                 </svg>
             `;
@@ -1548,111 +1618,133 @@
             const isTopHeld = row.system === 'top';
             const is090 = row.frameSize === 'up to 1.20 (0.90)';
             const activeJackCm = isBraced ? row.bracedCm : row.unbracedCm;
-            const activeJackLabel = isBraced ? 'Zavetrené' : 'Nezavetrené';
+            const activeJackLabel = isBraced ? 'So zavetrovaním' : 'Bez zavetrovania';
             const jackColor = isBraced ? '#15803d' : '#b45309';
 
-            const viewW = 360;
-            const viewH = 250;
+            const viewW = 400;
+            const viewH = 264;
             const groundY = 212;
-            const topY = 48;
-            const jackPx = isBraced ? 34 : 22;
+            const topY = 50;
+
+            // Vizuálne škálované vysunutie vretien podľa hodnoty v cm (25/30/45/70)
+            const jackPxMap = { 25: 15, 30: 18, 45: 25, 70: 36 };
+            const jackPx = jackPxMap[activeJackCm] || Math.round(10 + activeJackCm * 0.37);
+
             const frameTopY = topY + jackPx;
             const frameBotY = groundY - jackPx;
+
+            // Šírka rámu b = 1,524 m zhodná s pôdorysom (58 px/m = 88,4 px)
+            const bPx = FRAME_WIDTH_M * PLAN_SCALE_PX_PER_M;
             const leftLegX = 112;
-            const rightLegX = 188;
+            const rightLegX = leftLegX + bPx;
+            const midX = (leftLegX + rightLegX) / 2;
 
             // Horné zachytenie vs voľne stojace
             const topHeader = isTopHeld ? `
-                <rect x="76" y="18" width="148" height="11" fill="#0f172a" rx="2"/>
-                <path d="M95 36 L108 36 M102 31 L108 36 L102 41" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                <path d="M205 36 L192 36 M198 31 L192 36 L198 41" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                <text x="150" y="13" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">HORNE ZACHYTENÉ</text>
+                <rect x="${(leftLegX - 30).toFixed(1)}" y="18" width="${(bPx + 60).toFixed(1)}" height="11" fill="#0f172a" rx="2"/>
+                <path d="M${(leftLegX - 18).toFixed(1)} 36 L${(leftLegX - 4).toFixed(1)} 36 M${(leftLegX - 10).toFixed(1)} 31 L${(leftLegX - 4).toFixed(1)} 36 L${(leftLegX - 10).toFixed(1)} 41" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                <path d="M${(rightLegX + 18).toFixed(1)} 36 L${(rightLegX + 4).toFixed(1)} 36 M${(rightLegX + 10).toFixed(1)} 31 L${(rightLegX + 4).toFixed(1)} 36 L${(rightLegX + 10).toFixed(1)} 41" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                <text x="${midX.toFixed(1)}" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">DRŽANÉ V HLAVICIACH</text>
             ` : `
-                <line x1="90" y1="30" x2="210" y2="30" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
-                <text x="150" y="21" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">VOĽNE STOJACI SYSTÉM</text>
+                <line x1="${(leftLegX - 18).toFixed(1)}" y1="29" x2="${(rightLegX + 18).toFixed(1)}" y2="29" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+                <text x="${midX.toFixed(1)}" y="19" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">VOĽNE STOJACI SYSTÉM</text>
             `;
 
-            // Zavetrovacie rúry pre stav Zavetrené
+            // Zavetrovacie rúry pre stav So zavetrovaním
             const bracingBars = isBraced ? `
-                <line x1="${leftLegX - 2}" y1="${topY + jackPx / 2}" x2="${rightLegX + 2}" y2="${topY + jackPx / 2}" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
-                <line x1="${leftLegX - 2}" y1="${groundY - jackPx / 2}" x2="${rightLegX + 2}" y2="${groundY - jackPx / 2}" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
+                <line x1="${(leftLegX - 3).toFixed(1)}" y1="${(topY + jackPx / 2).toFixed(1)}" x2="${(rightLegX + 3).toFixed(1)}" y2="${(topY + jackPx / 2).toFixed(1)}" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="${leftLegX.toFixed(1)}" cy="${(topY + jackPx / 2).toFixed(1)}" r="3.2" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+                <circle cx="${rightLegX.toFixed(1)}" cy="${(topY + jackPx / 2).toFixed(1)}" r="3.2" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+                <line x1="${(leftLegX - 3).toFixed(1)}" y1="${(groundY - jackPx / 2).toFixed(1)}" x2="${(rightLegX + 3).toFixed(1)}" y2="${(groundY - jackPx / 2).toFixed(1)}" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="${leftLegX.toFixed(1)}" cy="${(groundY - jackPx / 2).toFixed(1)}" r="3.2" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+                <circle cx="${rightLegX.toFixed(1)}" cy="${(groundY - jackPx / 2).toFixed(1)}" r="3.2" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
             ` : '';
 
             // Podlažia 0,90 m hore a dole pre variant up to 1.20 (0.90)
-            const midY1 = frameTopY + 26;
-            const midY2 = frameBotY - 26;
+            const midY1 = frameTopY + 25;
+            const midY2 = frameBotY - 25;
             const storey090 = is090 ? `
-                <line x1="${leftLegX}" y1="${midY1}" x2="${rightLegX}" y2="${midY1}" stroke="#0f172a" stroke-width="3"/>
-                <line x1="${leftLegX}" y1="${midY2}" x2="${rightLegX}" y2="${midY2}" stroke="#0f172a" stroke-width="3"/>
-                <rect x="122" y="${frameTopY + 4}" width="56" height="17" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
-                <text x="150" y="${frameTopY + 16}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400e">0,90 m</text>
-                <rect x="122" y="${frameBotY - 21}" width="56" height="17" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
-                <text x="150" y="${frameBotY - 9}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400e">0,90 m</text>
+                <line x1="${leftLegX.toFixed(1)}" y1="${midY1}" x2="${rightLegX.toFixed(1)}" y2="${midY1}" stroke="#0f172a" stroke-width="3"/>
+                <line x1="${leftLegX.toFixed(1)}" y1="${midY2}" x2="${rightLegX.toFixed(1)}" y2="${midY2}" stroke="#0f172a" stroke-width="3"/>
+                <rect x="${(midX - 28).toFixed(1)}" y="${frameTopY + 4}" width="56" height="16" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+                <text x="${midX.toFixed(1)}" y="${frameTopY + 15}" text-anchor="middle" font-size="10.2" font-weight="900" fill="#92400e">0,90 m</text>
+                <rect x="${(midX - 28).toFixed(1)}" y="${frameBotY - 20}" width="56" height="16" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+                <text x="${midX.toFixed(1)}" y="${frameBotY - 9}" text-anchor="middle" font-size="10.2" font-weight="900" fill="#92400e">0,90 m</text>
             ` : '';
 
-            // Šípka V a prípadne H (pre Voľne stojace)
+            // Šípka V so špicom a prípadne H (pre Voľne stojace)
             const loadText = ev.headAllowed ? `V = ${ev.loadV} kN` : 'V = —';
             const hArrow = row.system === 'free' && ev.headAllowed ? `
-                <line x1="62" y1="${topY + 4}" x2="96" y2="${topY + 4}" stroke="#b91c1c" stroke-width="2.5"/>
-                <polygon points="96,4 89,0 89,8" fill="#b91c1c"/>
-                <text x="76" y="${topY - 4}" text-anchor="middle" font-size="11" font-weight="900" fill="#b91c1c">H = ${ev.loadH} kN</text>
+                <line x1="${(leftLegX - 48).toFixed(1)}" y1="${topY + 4}" x2="${(leftLegX - 10).toFixed(1)}" y2="${topY + 4}" stroke="#b91c1c" stroke-width="2.5"/>
+                <polygon points="${(leftLegX - 6).toFixed(1)},${topY + 4} ${(leftLegX - 14).toFixed(1)},${topY} ${(leftLegX - 14).toFixed(1)},${topY + 8}" fill="#b91c1c"/>
+                <text x="${(leftLegX - 30).toFixed(1)}" y="${topY - 4}" text-anchor="middle" font-size="10.8" font-weight="900" fill="#b91c1c">H = ${ev.loadH} kN</text>
             ` : '';
 
+            const dimRightX = rightLegX + 20;
+            const textRightX = dimRightX + 10;
+
             return `
-                <svg viewBox="0 0 ${viewW} ${viewH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bočný pohľad veže">
+                <svg viewBox="0 0 ${viewW} ${viewH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bočný pohľad rámu Staxo 100">
                     ${topHeader}
 
                     <!-- Šípka V -->
-                    <line x1="150" y1="30" x2="150" y2="${topY - 1}" stroke="#b91c1c" stroke-width="3"/>
-                    <text x="236" y="42" font-size="12.5" font-weight="900" fill="#b91c1c">${loadText}</text>
+                    <line x1="${midX.toFixed(1)}" y1="29" x2="${midX.toFixed(1)}" y2="${topY - 6}" stroke="#b91c1c" stroke-width="3"/>
+                    <polygon points="${midX.toFixed(1)},${topY} ${(midX - 5).toFixed(1)},${topY - 8} ${(midX + 5).toFixed(1)},${topY - 8}" fill="#b91c1c"/>
+                    <text x="${(rightLegX + 34).toFixed(1)}" y="41" font-size="12.5" font-weight="900" fill="#b91c1c">${loadText}</text>
                     ${hArrow}
 
-                    <!-- Podlaha -->
-                    <line x1="72" y1="${groundY}" x2="228" y2="${groundY}" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+                    <!-- Podlaha / základ -->
+                    <line x1="${(leftLegX - 34).toFixed(1)}" y1="${groundY}" x2="${(rightLegX + 30).toFixed(1)}" y2="${groundY}" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
 
-                    <!-- Horné vretená -->
-                    <rect x="${leftLegX - 3}" y="${topY}" width="6" height="${jackPx}" fill="#f5b800" stroke="#0f172a" stroke-width="1.2"/>
-                    <rect x="${rightLegX - 3}" y="${topY}" width="6" height="${jackPx}" fill="#f5b800" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- Hlavové vretená -->
+                    <rect x="${(leftLegX - 3).toFixed(1)}" y="${topY}" width="6" height="${jackPx}" fill="#f5b800" stroke="#0f172a" stroke-width="1.2"/>
+                    <rect x="${(rightLegX - 3).toFixed(1)}" y="${topY}" width="6" height="${jackPx}" fill="#f5b800" stroke="#0f172a" stroke-width="1.2"/>
 
                     <!-- Hlavná konštrukcia rámu -->
-                    <rect x="${leftLegX - 4}" y="${frameTopY}" width="8" height="${frameBotY - frameTopY}" fill="#0f172a" rx="1"/>
-                    <rect x="${rightLegX - 4}" y="${frameTopY}" width="8" height="${frameBotY - frameTopY}" fill="#0f172a" rx="1"/>
-                    <line x1="${leftLegX}" y1="${frameTopY}" x2="${rightLegX}" y2="${frameTopY}" stroke="#0f172a" stroke-width="4"/>
-                    <line x1="${leftLegX}" y1="${frameBotY}" x2="${rightLegX}" y2="${frameBotY}" stroke="#0f172a" stroke-width="4"/>
-                    <line x1="${leftLegX}" y1="${frameTopY}" x2="${rightLegX}" y2="${frameBotY}" stroke="#0f172a" stroke-width="2" opacity="0.45"/>
-                    <line x1="${rightLegX}" y1="${frameTopY}" x2="${leftLegX}" y2="${frameBotY}" stroke="#0f172a" stroke-width="2" opacity="0.45"/>
+                    <rect x="${(leftLegX - 4).toFixed(1)}" y="${frameTopY}" width="8" height="${frameBotY - frameTopY}" fill="#0f172a" rx="1"/>
+                    <rect x="${(rightLegX - 4).toFixed(1)}" y="${frameTopY}" width="8" height="${frameBotY - frameTopY}" fill="#0f172a" rx="1"/>
+                    <line x1="${leftLegX.toFixed(1)}" y1="${frameTopY}" x2="${rightLegX.toFixed(1)}" y2="${frameTopY}" stroke="#0f172a" stroke-width="4"/>
+                    <line x1="${leftLegX.toFixed(1)}" y1="${frameBotY}" x2="${rightLegX.toFixed(1)}" y2="${frameBotY}" stroke="#0f172a" stroke-width="4"/>
+                    <line x1="${leftLegX.toFixed(1)}" y1="${frameTopY}" x2="${rightLegX.toFixed(1)}" y2="${frameBotY}" stroke="#0f172a" stroke-width="2" opacity="0.45"/>
+                    <line x1="${rightLegX.toFixed(1)}" y1="${frameTopY}" x2="${leftLegX.toFixed(1)}" y2="${frameBotY}" stroke="#0f172a" stroke-width="2" opacity="0.45"/>
                     ${storey090}
 
-                    <!-- Spodné vretená -->
-                    <rect x="${leftLegX - 3}" y="${frameBotY}" width="6" height="${jackPx}" fill="#f5b800" stroke="#0f172a" stroke-width="1.2"/>
-                    <rect x="${rightLegX - 3}" y="${frameBotY}" width="6" height="${jackPx}" fill="#f5b800" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- Pätkové vretená -->
+                    <rect x="${(leftLegX - 3).toFixed(1)}" y="${frameBotY}" width="6" height="${jackPx}" fill="#f5b800" stroke="#0f172a" stroke-width="1.2"/>
+                    <rect x="${(rightLegX - 3).toFixed(1)}" y="${frameBotY}" width="6" height="${jackPx}" fill="#f5b800" stroke="#0f172a" stroke-width="1.2"/>
                     ${bracingBars}
 
-                    <!-- Kóta max. výšky vľavo -->
+                    <!-- Kóta max. výšky veže vľavo -->
                     <line x1="60" y1="${topY}" x2="60" y2="${groundY}" stroke="#0f172a" stroke-width="2"/>
                     <line x1="53" y1="${topY}" x2="67" y2="${topY}" stroke="#0f172a" stroke-width="2"/>
                     <line x1="53" y1="${groundY}" x2="67" y2="${groundY}" stroke="#0f172a" stroke-width="2"/>
-                    <text x="50" y="${(topY + groundY) / 2}" text-anchor="end" font-size="12.5" font-weight="900" fill="#0f172a">max.</text>
-                    <text x="50" y="${(topY + groundY) / 2 + 15}" text-anchor="end" font-size="12.5" font-weight="900" fill="#0f172a">${fmtNum(row.maxH, 1)} m</text>
+                    <text x="50" y="${(topY + groundY) / 2 - 2}" text-anchor="end" font-size="11.5" font-weight="900" fill="#0f172a">max.</text>
+                    <text x="50" y="${(topY + groundY) / 2 + 13}" text-anchor="end" font-size="12.5" font-weight="900" fill="#0f172a">${fmtNum(row.maxH, Number.isInteger(row.maxH) ? 0 : 1)} m</text>
 
-                    <!-- Kóty vysunutia vretien vpravo -->
-                    <line x1="210" y1="${topY}" x2="210" y2="${frameTopY}" stroke="${jackColor}" stroke-width="2"/>
-                    <line x1="204" y1="${topY}" x2="216" y2="${topY}" stroke="${jackColor}" stroke-width="2"/>
-                    <line x1="204" y1="${frameTopY}" x2="216" y2="${frameTopY}" stroke="${jackColor}" stroke-width="2"/>
-                    <text x="222" y="${(topY + frameTopY) / 2 + 4}" font-size="12.5" font-weight="900" fill="${jackColor}">max. ${activeJackCm} cm</text>
+                    <!-- Kóta stálej šírky rámu b = 1,524 m dole -->
+                    <line x1="${leftLegX.toFixed(1)}" y1="${groundY + 18}" x2="${rightLegX.toFixed(1)}" y2="${groundY + 18}" stroke="#0f172a" stroke-width="1.8"/>
+                    <line x1="${leftLegX.toFixed(1)}" y1="${groundY + 12}" x2="${leftLegX.toFixed(1)}" y2="${groundY + 24}" stroke="#0f172a" stroke-width="1.8"/>
+                    <line x1="${rightLegX.toFixed(1)}" y1="${groundY + 12}" x2="${rightLegX.toFixed(1)}" y2="${groundY + 24}" stroke="#0f172a" stroke-width="1.8"/>
+                    <text x="${midX.toFixed(1)}" y="${groundY + 32}" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">b = 1,524 m</text>
 
-                    <line x1="210" y1="${frameBotY}" x2="210" y2="${groundY}" stroke="${jackColor}" stroke-width="2"/>
-                    <line x1="204" y1="${frameBotY}" x2="216" y2="${frameBotY}" stroke="${jackColor}" stroke-width="2"/>
-                    <line x1="204" y1="${groundY}" x2="216" y2="${groundY}" stroke="${jackColor}" stroke-width="2"/>
-                    <text x="222" y="${(frameBotY + groundY) / 2 + 4}" font-size="12.5" font-weight="900" fill="${jackColor}">max. ${activeJackCm} cm</text>
+                    <!-- Kóty vysunutia hlavového a pätkového vretena vpravo -->
+                    <line x1="${dimRightX.toFixed(1)}" y1="${topY}" x2="${dimRightX.toFixed(1)}" y2="${frameTopY}" stroke="${jackColor}" stroke-width="2"/>
+                    <line x1="${(dimRightX - 5).toFixed(1)}" y1="${topY}" x2="${(dimRightX + 5).toFixed(1)}" y2="${topY}" stroke="${jackColor}" stroke-width="2"/>
+                    <line x1="${(dimRightX - 5).toFixed(1)}" y1="${frameTopY}" x2="${(dimRightX + 5).toFixed(1)}" y2="${frameTopY}" stroke="${jackColor}" stroke-width="2"/>
+                    <text x="${textRightX.toFixed(1)}" y="${((topY + frameTopY) / 2 + 1).toFixed(1)}" font-size="11.5" font-weight="900" fill="${jackColor}">hlavové max. ${activeJackCm} cm</text>
+
+                    <line x1="${dimRightX.toFixed(1)}" y1="${frameBotY}" x2="${dimRightX.toFixed(1)}" y2="${groundY}" stroke="${jackColor}" stroke-width="2"/>
+                    <line x1="${(dimRightX - 5).toFixed(1)}" y1="${frameBotY}" x2="${(dimRightX + 5).toFixed(1)}" y2="${frameBotY}" stroke="${jackColor}" stroke-width="2"/>
+                    <line x1="${(dimRightX - 5).toFixed(1)}" y1="${groundY}" x2="${(dimRightX + 5).toFixed(1)}" y2="${groundY}" stroke="${jackColor}" stroke-width="2"/>
+                    <text x="${textRightX.toFixed(1)}" y="${((frameBotY + groundY) / 2 + 4).toFixed(1)}" font-size="11.5" font-weight="900" fill="${jackColor}">pätkové max. ${activeJackCm} cm</text>
 
                     <!-- Štítok stavu zavetrenia -->
-                    <rect x="220" y="106" width="128" height="44" rx="8" fill="${isBraced ? '#dcfce7' : '#fef3c7'}" stroke="${isBraced ? '#15803d' : '#b45309'}" stroke-width="1.5"/>
-                    <text x="284" y="125" text-anchor="middle" font-size="12.5" font-weight="900" fill="${jackColor}">${activeJackLabel}</text>
-                    <text x="284" y="141" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">vysunutie vretien</text>
+                    <rect x="${(rightLegX + 26).toFixed(1)}" y="109" width="152" height="46" rx="8" fill="${isBraced ? '#dcfce7' : '#fef3c7'}" stroke="${isBraced ? '#15803d' : '#b45309'}" stroke-width="1.5"/>
+                    <text x="${(rightLegX + 102).toFixed(1)}" y="128" text-anchor="middle" font-size="12" font-weight="900" fill="${jackColor}">${activeJackLabel}</text>
+                    <text x="${(rightLegX + 102).toFixed(1)}" y="145" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">hlavové a pätkové vreteno</text>
 
-                    <text x="${viewW / 2}" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">
-                        Nezavetrené: ${row.unbracedCm} cm • Zavetrené: ${row.bracedCm} cm (hore aj dole)
+                    <text x="${viewW / 2}" y="256" text-anchor="middle" font-size="10.2" font-weight="700" fill="#64748b">
+                        Bez zavetrovania: ${row.unbracedCm} cm • So zavetrovaním: ${row.bracedCm} cm (šírka b v mierke 58 px/m, výška schematicky)
                     </text>
                 </svg>
             `;
@@ -1666,7 +1758,6 @@
             bracingBtns.forEach(b => b.classList.toggle('active', b.dataset.bracing === state.bracing));
             headBtns.forEach(b => b.classList.toggle('active', b.dataset.head === state.head));
 
-            // Bezpečná aktualizácia selectu veľkosti rámov
             const opts = getFrameOptions();
             if (!opts.some(o => o.value === state.frameSize)) {
                 state.frameSize = 'all';
@@ -1675,7 +1766,6 @@
                 `<option value="${o.value}" ${state.frameSize === o.value ? 'selected' : ''}>${o.label}</option>`
             ).join('');
 
-            // Rozstup rámov s označením nedostupných kombinácií
             const availableSpaces = getAvailableSpaces();
             if (state.space !== 'all' && !availableSpaces.has(state.space)) {
                 state.space = 'all';
@@ -1714,13 +1804,13 @@
 
             const hints = [];
             if (state.head === 'notRestrained') {
-                hints.push('prepnite na „Zabezpečené hlavice“');
+                hints.push('prepnite na „Hlavice upevnené“');
             }
             if (state.frameSize !== 'all' || state.space !== 'all') {
-                hints.push('rozšírte filter rámov/rozstupu na „Všetky“');
+                hints.push('rozšírte filter výšky rámu/rozstupu na „Všetky“');
             }
             if (state.system === 'free') {
-                hints.push('skúste systém „Horne zachytené“');
+                hints.push('skúste „Systémy držané v hlaviciach“');
             } else if (state.frameSize !== 'up to 1.20 (0.90)') {
                 hints.push('skúste variant „do 1,20 m (0,90 m hore/dole)“');
             }
@@ -1735,7 +1825,8 @@
             const hasLimits = state.targetHeight !== null || state.targetLoad !== null;
             const isBraced = state.bracing === 'braced';
             const activeJack = isBraced ? row.bracedCm : row.unbracedCm;
-            const activeJackWord = isBraced ? 'Zavetrené' : 'Nezavetrené';
+            const activeJackWord = isBraced ? 'So zavetrovaním' : 'Bez zavetrovania';
+            const totalLenM = (row.planes - 1) * row.space;
 
             recCard.className = 'card rec-card';
             stickyDot.className = 'sticky-dot';
@@ -1766,12 +1857,12 @@
 
             const hintMsg = (!ev.headAllowed || (hasLimits && !ev.pass)) ? buildFailureHint(filteredRows) : '';
             hintBox.textContent = !ev.headAllowed
-                ? 'Nepovolené pre nezabezpečené hlavice (—). ' + hintMsg
+                ? 'Nepovolené pre „Hlavice neupevnené“ (—). ' + hintMsg
                 : hintMsg;
             hintBox.classList.toggle('visible', Boolean(hintMsg || !ev.headAllowed));
 
             recTitle.textContent = state.manualRowId ? 'Vybraná skladba veže' : 'Odporúčaná skladba veže';
-            recSubtitle.textContent = `${row.system === 'free' ? 'Voľne stojace' : 'Horne zachytené'} • ${row.frameDisplay} • rozstup ${fmtSpace(row.space)}`;
+            recSubtitle.textContent = `${row.system === 'free' ? 'Voľne stojace systémy' : 'Systémy držané v hlaviciach'} • výška rámu ${row.frameDisplay} • b = 1,524 m • a ${fmtSpace(row.space)}`;
 
             // Metriky
             metricPlanes.textContent = `≥ ${row.planes}`;
@@ -1782,16 +1873,16 @@
                 metricLoad.textContent = `${ev.loadV} kN`;
                 metricLoadSub.textContent = row.system === 'free'
                     ? `Vodorovné H = ${ev.loadH} kN`
-                    : 'Horne zachytený systém';
+                    : 'Systém držaný v hlaviciach';
             } else {
                 metricLoadLabel.textContent = 'Dovolené V';
                 metricLoad.textContent = '—';
-                metricLoadSub.textContent = 'Nepovolené pre nezabezpečené hlavice';
+                metricLoadSub.textContent = 'Nepovolené pre neupevnené hlavice';
             }
 
-            metricJackLabel.textContent = `${activeJackWord} vretená`;
+            metricJackLabel.textContent = `Vretená (${isBraced ? 'so zav.' : 'bez zav.'})`;
             metricJack.textContent = `${activeJack} cm`;
-            metricJackSub.textContent = `Nezavetrené: ${row.unbracedCm} | Zavetrené: ${row.bracedCm}`;
+            metricJackSub.textContent = `Bez zav.: ${row.unbracedCm} | So zav.: ${row.bracedCm}`;
 
             // Využitie únosnosti & rezerva výšky
             if (!ev.headAllowed) {
@@ -1834,14 +1925,16 @@
             }
 
             // SVG schémy
-            planDesc.textContent = `Min. ${row.planes} ${row.planes < 5 ? 'roviny' : 'rovín'} • rozstup ${fmtSpace(row.space)} • ${row.frameShort}`;
-            sideDesc.textContent = `${activeJackWord}: max. ${activeJack} cm hore aj dole`;
+            const sumInfo = row.planes >= 3 ? ` • Σa = ${fmtNum(totalLenM, 1)} m` : '';
+            planDesc.textContent = `Min. ${row.planes} ${fmtPlanesWord(row.planes)} • b = 1,524 m • a ${fmtSpace(row.space)}${sumInfo}`;
+            sideDesc.textContent = `Výška rámu ${row.frameShort} • ${activeJackWord}: max. ${activeJack} cm (hlavové a pätkové)`;
             planSvgHolder.innerHTML = buildPlanSVG(row);
             sideSvgHolder.innerHTML = buildSideSVG(row, ev);
 
             // Spodná sticky lišta pre mobil
             const stickyV = ev.headAllowed ? `${ev.loadV} kN` : '—';
-            stickyText.textContent = `Odporúčané: ≥${row.planes} roviny | max ${fmtNum(row.maxH, Number.isInteger(row.maxH) ? 0 : 1)} m | ${stickyV}`;
+            const prefix = state.manualRowId ? 'Vybrané' : 'Odporúčané';
+            stickyText.textContent = `${prefix}: ≥${row.planes} ${fmtPlanesWord(row.planes)} | max ${fmtNum(row.maxH, Number.isInteger(row.maxH) ? 0 : 1)} m | ${stickyV}`;
         }
 
         function renderDatabase(filteredRows) {
@@ -1851,9 +1944,9 @@
             const hasLimits = state.targetHeight !== null || state.targetLoad !== null;
 
             dbTitle.textContent = isFree
-                ? `Dovolené zaťaženia nôh – Voľne stojace (${filteredRows.length})`
-                : `Dovolené zaťaženia nôh – Horne zachytené (${filteredRows.length})`;
-            dbSubtitle.textContent = 'Ťuknite na kartu alebo riadok pre podrobnú schému';
+                ? `Dovolené zaťaženia nôh – Voľne stojace systémy (${filteredRows.length})`
+                : `Dovolené zaťaženia nôh – Systémy držané v hlaviciach (${filteredRows.length})`;
+            dbSubtitle.textContent = 'Ťuknite na kartu alebo riadok pre podrobnú schému • stála šírka rámu b = 1,524 m';
 
             // Kartové zobrazenie
             cardsView.innerHTML = filteredRows.map(row => {
@@ -1867,18 +1960,18 @@
                     ? `<span class="status-badge na">—</span>`
                     : (hasLimits ? `<span class="status-badge ${ev.pass ? 'pass' : 'fail'}">${ev.pass ? 'OK' : 'LIMIT'}</span>` : '');
 
-                const activeJack = state.bracing === 'braced' ? `Z: ${row.bracedCm} cm` : `N: ${row.unbracedCm} cm`;
+                const activeJack = state.bracing === 'braced' ? `So zav.: ${row.bracedCm} cm` : `Bez zav.: ${row.unbracedCm} cm`;
 
                 return `
                     <div class="${cls.join(' ')}" data-rowid="${row.id}">
                         <div class="db-item-top">
-                            <div class="db-item-title">${row.frameDisplay}</div>
+                            <div class="db-item-title">Výška rámu ${row.frameDisplay}</div>
                             ${badge}
                         </div>
                         <div class="db-item-grid">
-                            <div class="db-kv"><span>Rozstup / roviny</span><strong>${fmtSpace(row.space)} • ≥ ${row.planes}</strong></div>
+                            <div class="db-kv"><span>Rozstup a / roviny</span><strong>${fmtSpace(row.space)} • ≥ ${row.planes}</strong></div>
                             <div class="db-kv"><span>Max. výška</span><strong>${fmtNum(row.maxH, Number.isInteger(row.maxH) ? 0 : 1)} m</strong></div>
-                            <div class="db-kv"><span>Vretená (${state.bracing === 'braced' ? 'Zavetrené' : 'Nezavetrené'})</span><strong>${activeJack}</strong></div>
+                            <div class="db-kv"><span>Vretená (${state.bracing === 'braced' ? 'So zavetrovaním' : 'Bez zavetrovania'})</span><strong>${activeJack}</strong></div>
                             <div class="db-kv"><span>Dovolené V</span><strong>${ev.headAllowed ? ev.loadV + ' kN' : '—'}</strong></div>
                         </div>
                     </div>
@@ -1889,13 +1982,13 @@
             if (isFree) {
                 tableHead.innerHTML = `
                     <tr>
-                        <th rowspan="2">Veľkosť rámu</th>
-                        <th rowspan="2">Vretená [cm]<br><small>(Nezavetrené / Zavetrené)</small></th>
-                        <th rowspan="2">Rozstup rámov</th>
+                        <th rowspan="2">Výška rámu<br><small>(b = 1,524 m)</small></th>
+                        <th rowspan="2">Vysunutie vretien [cm]<br><small>(Bez zavetrovania / So zavetrovaním)</small></th>
+                        <th rowspan="2">Rozstup krížov a</th>
                         <th rowspan="2">Min. rovín</th>
                         <th rowspan="2">Max. výška [m]</th>
-                        <th colspan="2">Zabezpečené hlavice</th>
-                        <th colspan="2">Nezabezpečené hlavice</th>
+                        <th colspan="2">Hlavice upevnené</th>
+                        <th colspan="2">Hlavice neupevnené</th>
                     </tr>
                     <tr>
                         <th>V [kN]</th><th>H [kN]</th><th>V [kN]</th><th>H [kN]</th>
@@ -1904,13 +1997,13 @@
             } else {
                 tableHead.innerHTML = `
                     <tr>
-                        <th>Veľkosť rámu</th>
-                        <th>Vretená [cm]<br><small>(Nezavetrené / Zavetrené)</small></th>
-                        <th>Rozstup rámov</th>
+                        <th>Výška rámu<br><small>(b = 1,524 m)</small></th>
+                        <th>Vysunutie vretien [cm]<br><small>(Bez zavetrovania / So zavetrovaním)</small></th>
+                        <th>Rozstup krížov a</th>
                         <th>Min. rovín</th>
                         <th>Max. výška [m]</th>
-                        <th>Zabezpečené hlavice<br>V [kN]</th>
-                        <th>Nezabezpečené hlavice<br>V [kN]</th>
+                        <th>Hlavice upevnené<br>V [kN]</th>
+                        <th>Hlavice neupevnené<br>V [kN]</th>
                     </tr>
                 `;
             }
@@ -1924,8 +2017,8 @@
 
                 const jackHtml = `
                     <div class="jack-pair">
-                        <span class="jack-chip ${state.bracing === 'unbraced' ? 'active' : ''}" title="Nezavetrené">N: ${row.unbracedCm}</span>
-                        <span class="jack-chip ${state.bracing === 'braced' ? 'active' : ''}" title="Zavetrené">Z: ${row.bracedCm}</span>
+                        <span class="jack-chip ${state.bracing === 'unbraced' ? 'active' : ''}" title="Bez zavetrovania">BZ: ${row.unbracedCm}</span>
+                        <span class="jack-chip ${state.bracing === 'braced' ? 'active' : ''}" title="So zavetrovaním">SZ: ${row.bracedCm}</span>
                     </div>
                 `;
 
@@ -1957,7 +2050,6 @@
                 `;
             }).join('');
 
-            // Kliknutie na riadok alebo kartu uzamkne detail
             document.querySelectorAll('[data-rowid]').forEach(el => {
                 el.addEventListener('click', () => {
                     state.manualRowId = el.dataset.rowid;
